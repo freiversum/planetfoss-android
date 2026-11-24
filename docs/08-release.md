@@ -201,12 +201,13 @@ so F-Droid needs the full history (default for its build server).
   `dist/planetfoss-0.6.6.aab` (SHA-256 `ee7e30ea5acf5c712adf12001fe955705bcfa04eb97d7af5b197eba62f8ad306`) as release
   "0.6.6 (219)" in the closed test (Alpha), sent for review together with the ten-inch tablet screenshots (DE + EN, AI
   declaration: not labelled) per Claude in Chrome. Play's only warning: no native debug symbols; the console asked
-  nothing about the "Nearby devices" permission. Data safety was left unchanged (still to decide, see below).
+  nothing about the "Nearby devices" permission. Google approved and published it the same day. Data safety: see the
+  last section.
 
 ## Release 0.6.6 (2026-11-24, Google Play)
 
-Released 2026-11-24 instead of 2026-11-26; the checklist below is kept as a record. Still open from it: whether the
-data safety form wants the bookmark service listed (item 3).
+Released 2026-11-24 instead of 2026-11-26; the checklist below is kept as a record. Item 3 (data safety) is settled in
+the last section.
 
 Collected 2026-11-21. Everything since v0.6.5 is in `CHANGELOG.md` under `[Unreleased]`; the in-app "What is new"
 entry (0.6.6, dated 2026-11-26) and its strings are already in. On the day:
@@ -288,3 +289,49 @@ Install: `planetfoss-0.6.6.apk` below (Android 14 or newer), or Google Play (clo
 <!-- lui:de PlanetFOSS 0.6.6 bringt einen echten Tablet-Modus, Tastenkürzel und den eigenen Lesezeichendienst. -->
 <!-- lui:en PlanetFOSS 0.6.6 brings a real tablet mode, keyboard shortcuts and your own bookmark service. -->
 ```
+
+## Production access (prepared 2026-11-24)
+
+Status on 2026-11-24: the closed test (Alpha) has 12 opted-in testers, but only for 5 days in a row; Google wants 14,
+so "Apply for production" stays greyed out until about 2026-12-03 (if no tester leaves in between; the count starts
+again below 12). Dashboard → Production → *Apply for production access*.
+
+The form has three steps; answers are not shown on Google Play, each text field takes at most 300 characters. Drafts
+(English is accepted; fill in what is marked **Christoph**):
+
+1. **Your closed test**
+   - How did you recruit testers? – "A public Google Group anyone can join, announced in a post on my blog
+     linuxundich.de and on Mastodon/Bluesky, plus a few people I know. Testers are Linux and open source readers, the
+     app's target audience." (check: Mastodon/Bluesky posts – **Christoph**)
+   - How easy was it? – **Christoph** (scale from very difficult to very easy)
+   - How did testers use the app? – "Testers used it as real readers: the news stream, supernovas, following topics and
+     sources with notifications, saving and starring articles, the logbook; on phones and tablets, in German and
+     English. Settings such as the bookmark service and offline use were tried by fewer testers."
+   - Feedback and how it was collected – **Christoph** (what testers reported, through the Play feedback address
+     info@planetfoss.net, blog comments, email)
+2. **Your app**
+   - Intended audience – "People interested in Linux and open source who want the news of many German and English
+     sources in one place, as on planetfoss.net."
+   - How is the app valuable? – "It collects Linux and open source news from over 200 sources, groups reports on the
+     same topic and shows what many sources write about at once (supernovas). No account needed, built-in tracker protection, works offline."
+   - Expected installs in the first year – **Christoph** (the console offers ranges)
+3. **Production readiness**
+   - Changes made after the test – "Six updates during the test (0.6.1 to 0.6.6): fixes for lists that lost their
+     place, late posts that were never announced, logos, sponsor cards; then a tablet mode, keyboard support, offline
+     improvements and an optional bookmark service."
+   - How did you decide the app is ready? – "No crashes or ANRs reported in Android vitals during the test, testers
+     used all main features, and the last releases changed features rather than fixing problems." (check Android
+     vitals before sending – **Christoph**)
+
+## Data safety and the bookmark service (decided and submitted 2026-11-24)
+
+Google counts every transmission off the device as collection ("Erheben bedeutet, dass Daten vom Gerät eines Nutzers
+entweder an dich oder an Dritte übertragen werden"); the help page has no exception for a server the user set up
+(only for uploads to the user's own Drive/Dropbox-like storage under that provider's terms). Sending to the user's
+own service is a specific user action, so it is not *sharing*.
+
+Done 2026-11-24 (Christoph: yes): one data type added, **App activity › Other user-generated content** (the address and title of saved articles,
+optionally tags), collected, not processed ephemerally, **optional** (only while a bookmark service is set up), purpose
+**App functionality**, not shared, encrypted in transit (HTTPS only). Everything else stays as it is; sent for review
+the same day. Release 0.6.6 and the tablet images had already been approved and published by then (24.11.). The store page then shows a second line
+under "Data collected"; over-declaring is allowed, leaving it out is not.
