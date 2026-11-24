@@ -297,31 +297,32 @@ so "Apply for production" stays greyed out until about 2026-12-03 (if no tester 
 again below 12). Dashboard → Production → *Apply for production access*.
 
 The form has three steps; answers are not shown on Google Play, each text field takes at most 300 characters. Drafts
-(English is accepted; fill in what is marked **Christoph**):
+(English is accepted; Christoph's answers filled in 2026-11-24):
 
 1. **Your closed test**
    - How did you recruit testers? – "A public Google Group anyone can join, announced in a post on my blog
-     linuxundich.de and on Mastodon/Bluesky, plus a few people I know. Testers are Linux and open source readers, the
-     app's target audience." (check: Mastodon/Bluesky posts – **Christoph**)
-   - How easy was it? – **Christoph** (scale from very difficult to very easy)
+     linuxundich.de and on Mastodon and Bluesky, plus a few people I know. Testers are Linux and open source readers, the
+     app's target audience."
+   - How easy was it? – **Easy** (there is a community around planetfoss.net)
    - How did testers use the app? – "Testers used it as real readers: the news stream, supernovas, following topics and
      sources with notifications, saving and starring articles, the logbook; on phones and tablets, in German and
      English. Settings such as the bookmark service and offline use were tried by fewer testers."
-   - Feedback and how it was collected – **Christoph** (what testers reported, through the Play feedback address
-     info@planetfoss.net, blog comments, email)
+   - Feedback and how it was collected – "Bug reports, ideas and feature requests, sent by email, on Mastodon and in
+     blog posts. Bugs were fixed in the updates released during the test; ideas and requests went into the backlog."
 2. **Your app**
    - Intended audience – "People interested in Linux and open source who want the news of many German and English
      sources in one place, as on planetfoss.net."
    - How is the app valuable? – "It collects Linux and open source news from over 200 sources, groups reports on the
      same topic and shows what many sources write about at once (supernovas). No account needed, built-in tracker protection, works offline."
-   - Expected installs in the first year – **Christoph** (the console offers ranges)
+   - Expected installs in the first year – about 500 (Christoph: "500, if it goes well"; pick the range that holds 500)
 3. **Production readiness**
    - Changes made after the test – "Six updates during the test (0.6.1 to 0.6.6): fixes for lists that lost their
      place, late posts that were never announced, logos, sponsor cards; then a tablet mode, keyboard support, offline
      improvements and an optional bookmark service."
    - How did you decide the app is ready? – "No crashes or ANRs reported in Android vitals during the test, testers
-     used all main features, and the last releases changed features rather than fixing problems." (check Android
-     vitals before sending – **Christoph**)
+     used all main features, and the last releases changed features rather than fixing problems." (Android vitals →
+     *Crashes and ANRs*, last 28 days, checked 2026-11-24: no crashes, no ANRs, no problems listed; look again on the
+     day of the application – this sentence only holds if the list is still empty)
 
 ## Data safety and the bookmark service (decided and submitted 2026-11-24)
 
