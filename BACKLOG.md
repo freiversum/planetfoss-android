@@ -178,6 +178,22 @@
   - [x] Upload the new tablet images in the Play Console (2026-11-24, with 0.6.6)
   - [ ] T5 rest: TalkBack by ear on a real tablet; foldable hinge on a Pixel Fold emulator with a real hinge
 
+- [x] v0.6.6 released 2026-11-24 (versionCode 219): GitHub release with APK, closed test on Google Play together with
+      the ten-inch tablet images (DE + EN); Google approved and published both the same day
+- [x] Data safety: the bookmark service added as "App activity › Other user-generated content" (optional, app
+      functionality, not shared), sent for review 2026-11-24 (Christoph: yes; reasons in docs/08-release.md)
+- [ ] Check that the data safety change is approved and the store page lists the second data type
+- [ ] Google Play production access (Christoph), possible from about 2026-12-03:
+  - [ ] Wait until 12 testers have been opted in for 14 days in a row (2026-11-24: 12 testers for 5 days). If fewer than
+        12 are left in between, the 14 days start again; the dashboard shows the count under *Production*
+  - [ ] On the day, look into Android Vitals → *Crashes and ANRs* (last 28 days): the application says there were none
+        (2026-11-24: none, no problems listed). If something shows up, change that answer first
+  - [ ] Dashboard → *Production* → *Apply for production access*: three parts (closed test, app, production
+        readiness); copy the answers from docs/08-release.md, "Production access" (each field at most 300 characters,
+        difficulty "easy", about 500 installs in the first year)
+  - [ ] Google reviews the application (usually up to 7 days); afterwards set up the production track and promote 0.6.6
+        or the next release, store listing and data safety stay as they are
+
 ## GitHub presentation
 
 - [ ] Social preview image with the next update: a screenshot or a designed card of the app, 1280×640 PNG (2:1), under 1 MB, keep text and key content in the centre with ~40 px margin. Keep the source in the repo (`docs/social-preview.png`). Upload by hand under *Settings* | *General* | *Social preview* (there is no API for it). GitHub shows it on topic pages (github.com/topics/…), in Explore, and as the link card on Mastodon, Bluesky and in chats.
