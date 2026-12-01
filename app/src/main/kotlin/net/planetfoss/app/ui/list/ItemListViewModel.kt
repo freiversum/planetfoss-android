@@ -98,14 +98,45 @@ class ItemListViewModel @Inject constructor(
     handle: SavedStateHandle,
 ) : ViewModel() {
     /** null = the arguments name no valid list (e.g. a broken deep link). */
-    val target: ListTarget? = targetFrom(handle.get<String>("kind"), handle.get<String>("ref"), handle.get<String>("key"), handle.get<String>("slug"))
+    val target: ListTarget? = handle.get<String>("rubric")?.let { runCatching { ListTarget.Rubric(it).also { t -> t.endpoint } }.getOrNull() }
+        ?: targetFrom(handle.get<String>("kind"), handle.get<String>("ref"), handle.get<String>("key"), handle.get<String>("slug"))
 
-    /** Topic and source lists can be followed; null for every other list. */
+    /** Rubric, topic and source lists can be followed; null for every other list. */
     val followable: Pair<String, String>? = target?.let(FollowRepository::kindRef)
 
-    /** The user follows this topic or source. */
+    /** The user follows this rubric, topic or source. */
     val followed: StateFlow<Boolean> = follows.all.map { all -> followable != null && all.any { it.kind to it.ref == followable } }
         .stateIn(viewModelScope, SharingStarted.Eagerly, false)
+
+    /** Notification level of this follow (FollowEntity.LEVEL_*), null when not followed. */
+    val followLevel: StateFlow<Int?> = follows.all.map { all -> all.firstOrNull { it.kind to it.ref == followable }?.level }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, null)
+
+    /** A rubric: follow it into Radar without notifications (the sheet then offers more). */
+    fun followQuietly(label: String) {
+        val t = target ?: return
+        viewModelScope.launch {
+            if (followed.value) return@launch
+            state.value.list.items.let { shown -> follows.follow(t, label, shown.maxOfOrNull { it.publishedAt.toEpochMilli() }, shown.map { it.id }) }
+        }
+    }
+
+    /** New notification level for this follow; a level with notifications also switches them on in the settings. */
+    fun setFollowLevel(level: Int) {
+        val (kind, ref) = followable ?: return
+        viewModelScope.launch {
+            if (level != net.planetfoss.app.data.db.FollowEntity.LEVEL_OFF && !settings.settings.first().followNotify) {
+                follows.restartMarks()
+                settings.setFollowNotify(true)
+            }
+            follows.setLevel(kind, ref, level)
+        }
+    }
+
+    fun unfollow() {
+        val (kind, ref) = followable ?: return
+        viewModelScope.launch { follows.unfollow(kind, ref) }
+    }
 
     /** Follow or unfollow; the posts on screen count as known, so only later ones are announced. */
     fun toggleFollow(label: String) {

@@ -124,6 +124,21 @@ class SavedAndMigrationTest {
         assertEquals(null, net.planetfoss.app.data.FollowRepository.kindRef(ListTarget.Home))
     }
 
+    /** 1.12.: rubrics can be followed, quietly by default; “only important” = three sources or a supernova. */
+    @Test
+    fun rubricsAreFollowedQuietlyAndImportantMeansThreeSources() {
+        val repo = net.planetfoss.app.data.FollowRepository
+        assertEquals(repo.RUBRIC to "security-privacy", repo.kindRef(ListTarget.Rubric("security-privacy")))
+        assertEquals(ListTarget.Rubric("security-privacy"), repo.targetOf(repo.RUBRIC, "security-privacy"))
+        assertEquals(net.planetfoss.app.data.db.FollowEntity.LEVEL_OFF, repo.defaultLevel(ListTarget.Rubric("kernel")))
+        assertEquals(net.planetfoss.app.data.db.FollowEntity.LEVEL_ALL, repo.defaultLevel(ListTarget.Topic("firefox")))
+        val important = net.planetfoss.app.sync.FollowChecker::important
+        val report = net.planetfoss.core.api.BundleReport("Other", "https://x.example/", "t", "de")
+        assertEquals(false, important(item(1)))
+        assertEquals(false, important(item(2).copy(bundle = net.planetfoss.core.api.Bundle(7, listOf(report)))))
+        assertEquals(true, important(item(3).copy(bundle = net.planetfoss.core.api.Bundle(7, listOf(report, report)))))
+    }
+
     @Test
     fun migrationToVersion3KeepsSavedItemsAndAddsStars() {
         helper.createDatabase("m3.db", 2).apply {

@@ -3,6 +3,23 @@
 
 package net.planetfoss.app.ui.radar
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.filled.KeyboardArrowUp
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.text.style.TextOverflow
+import net.planetfoss.app.data.db.FollowEntity
+import net.planetfoss.app.ui.theme.rubricColor
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -192,8 +209,21 @@ fun RadarScreen(onSettings: () -> Unit, onSearch: () -> Unit, vm: RadarViewModel
                                 }
                             }
                         } else {
-                            item(key = "follows-h") { SectionHead(stringResource(R.string.radar_follows), width, hint = stringResource(R.string.radar_follows_hint)) }
-                            items(ui.rows, key = { "f-" + it.follow.kind + it.follow.ref }) { r ->
+                            // Rubriken first, each unfolding to its three newest posts (Rubrik folgen, variant A, 1.12.2026)
+                            val rubrics = ui.rows.filter { it.follow.kind == FollowRepository.RUBRIC }
+                            val others = ui.rows.filter { it.follow.kind != FollowRepository.RUBRIC }
+                            if (rubrics.isNotEmpty()) {
+                                item(key = "rubrics-h") { SectionHead(stringResource(R.string.radar_rubrics), width) }
+                                items(rubrics, key = { "f-" + it.follow.kind + it.follow.ref }) { r ->
+                                    RubricRow(r, width.openBeside("rubric:" + r.follow.ref), onItem = actions::openItem) {
+                                        actions.rubric(net.planetfoss.core.api.Category(r.follow.ref, r.follow.label))
+                                    }
+                                }
+                            }
+                            if (others.isNotEmpty()) item(key = "follows-h") {
+                                SectionHead(stringResource(R.string.radar_follows), if (rubrics.isNotEmpty()) width.padding(top = Space.m) else width, hint = stringResource(R.string.radar_follows_hint))
+                            }
+                            items(others, key = { "f-" + it.follow.kind + it.follow.ref }) { r ->
                                 val topic = r.follow.kind == FollowRepository.TOPIC
                                 val kind = when {
                                     r.supernova -> pluralStringResource(R.plurals.radar_burning, r.sources, r.sources)
@@ -259,6 +289,67 @@ private fun FollowRow(label: String, kind: String, icon: String, count: Int?, bu
                 })
             },
         )
+    }
+}
+
+/** A followed rubric: colour, name, notification level, count; a tap on the arrow unfolds the three newest posts. */
+@Composable
+private fun RubricRow(r: RadarRow, modifier: Modifier, onItem: (Item) -> Unit, onOpen: () -> Unit) {
+    var open by rememberSaveable(r.follow.ref) { mutableStateOf(true) }
+    val planet = LocalPlanetColors.current
+    val level = stringResource(
+        when (r.follow.level) {
+            FollowEntity.LEVEL_IMPORTANT -> R.string.radar_rubric_important
+            FollowEntity.LEVEL_ALL -> R.string.radar_rubric_all
+            else -> R.string.radar_rubric
+        },
+    )
+    Card(modifier = modifier, shape = Radius.card, colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)) {
+        ListItem(
+            modifier = Modifier.clickable(onClick = onOpen),
+            colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+            leadingContent = {
+                Box(Modifier.size(32.dp), contentAlignment = Alignment.Center) {
+                    Box(Modifier.size(14.dp).clip(CircleShape).background(rubricColor(r.follow.ref) ?: MaterialTheme.colorScheme.outline))
+                }
+            },
+            headlineContent = { Text(r.follow.label, fontWeight = FontWeight.Bold) },
+            supportingContent = { Text(level, style = MetaStyle) },
+            trailingContent = {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    when {
+                        r.failed -> Text(stringResource(R.string.radar_failed), style = MetaStyle)
+                        r.fresh == 0 -> Text(stringResource(R.string.radar_nothing_new), style = MetaStyle)
+                        else -> Text("+${r.fresh}", style = MetaStyle, fontWeight = FontWeight.Bold, color = planet.aurora)
+                    }
+                    if (r.latest.isNotEmpty()) {
+                        IconButton(onClick = { open = !open }) {
+                            Icon(
+                                if (open) Icons.Filled.KeyboardArrowUp else Icons.Filled.KeyboardArrowDown,
+                                stringResource(if (open) R.string.radar_fold else R.string.radar_unfold, r.follow.label),
+                            )
+                        }
+                    }
+                }
+            },
+        )
+        AnimatedVisibility(open && r.latest.isNotEmpty()) {
+            Column(Modifier.padding(start = Space.l, end = Space.l, bottom = Space.m), verticalArrangement = Arrangement.spacedBy(Space.s)) {
+                r.latest.forEach { item ->
+                    Column(Modifier.fillMaxWidth().clickable { onItem(item) }.padding(vertical = Space.xs)) {
+                        Text(item.title, style = MaterialTheme.typography.titleSmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                        val n = item.bundle?.also?.size ?: 0
+                        Text(
+                            if (n > 0) pluralStringResource(R.plurals.radar_sources, n + 1, n + 1) else item.source.name,
+                            style = MetaStyle, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
+                TextButton(onClick = onOpen, contentPadding = PaddingValues(0.dp)) {
+                    Text(if (r.fresh > 0) pluralStringResource(R.plurals.radar_all_new, r.fresh, r.fresh) else stringResource(R.string.radar_open_rubric))
+                }
+            }
+        }
     }
 }
 

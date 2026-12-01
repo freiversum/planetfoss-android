@@ -132,6 +132,9 @@ import kotlin.reflect.KClass
 /** A source by slug only – target of planetfoss://source/<slug> (notification of a followed source). */
 @Serializable data class SourceLinkRoute(val slug: String)
 
+/** A rubric by slug only – target of planetfoss://rubric/<slug> (notification of a followed rubric). */
+@Serializable data class RubricLinkRoute(val rubric: String)
+
 /** A topic by key only – target of the deep links planetfoss://supernova/<key> and planetfoss://topic/<key>. */
 @Serializable data class TopicRoute(val key: String)
 
@@ -526,6 +529,9 @@ fun PlanetFossNavigation(newIntents: Flow<Intent>, shortcuts: Flow<net.planetfos
                                 navDeepLink { uriPattern = "planetfoss://topic/{key}" },
                             ),
                         ) { ItemListScreen(onSettings, onSearch, onBack = back) }
+                        composable<RubricLinkRoute>(deepLinks = listOf(navDeepLink { uriPattern = "planetfoss://rubric/{rubric}" })) {
+                            ItemListScreen(onSettings, onSearch, onBack = back)
+                        }
                         composable<SourceLinkRoute>(deepLinks = listOf(navDeepLink { uriPattern = "planetfoss://source/{slug}" })) {
                             ItemListScreen(onSettings, onSearch, onBack = back)
                         }

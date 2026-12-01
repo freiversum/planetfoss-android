@@ -461,6 +461,30 @@
     </plurals>
     <string name="radar_nothing_new">nichts Neues</string>
     <string name="radar_failed">nicht erreichbar</string>
+    <!-- Rubrik folgen (1.12.2026) -->
+    <string name="radar_rubrics">Rubriken</string>
+    <string name="radar_rubric">Rubrik</string>
+    <string name="radar_rubric_important">Rubrik · nur Wichtiges</string>
+    <string name="radar_rubric_all">Rubrik · jeder Beitrag</string>
+    <string name="radar_fold">Neueste Beiträge von %1$s zuklappen</string>
+    <string name="radar_unfold">Neueste Beiträge von %1$s zeigen</string>
+    <string name="radar_open_rubric">Zur Rubrik</string>
+    <plurals name="radar_all_new">
+        <item quantity="one">Der neue Beitrag</item>
+        <item quantity="other">Alle %d neuen</item>
+    </plurals>
+    <plurals name="radar_sources">
+        <item quantity="one">%d Quelle</item>
+        <item quantity="other">%d Quellen</item>
+    </plurals>
+    <string name="follow_rubric_title">%1$s folgen</string>
+    <string name="follow_rubric_text">Steht dann im Radar, neue Beiträge seit dem letzten Besuch werden gezählt.</string>
+    <string name="follow_level_off">Keine Meldungen</string>
+    <string name="follow_level_off_text">Nur im Radar</string>
+    <string name="follow_level_important">Nur Wichtiges</string>
+    <string name="follow_level_important_text">Wenn mindestens drei Quellen über dasselbe berichten oder eine Supernova zündet</string>
+    <string name="follow_level_all">Jeder neue Beitrag</string>
+    <string name="follow_level_all_text">Gesammelt, höchstens eine Meldung je Prüfung</string>
     <string name="radar_empty_title">Du folgst noch nichts</string>
     <string name="radar_empty_text">Tippe bei einem Thema oder einer Quelle auf die Glocke. Radar zeigt dann, was dort neu ist. Wer folgt, wird bei neuen Beiträgen auch benachrichtigt.</string>
     <string name="radar_hints">Gerade im Himmel</string>

@@ -469,6 +469,30 @@
     </plurals>
     <string name="radar_nothing_new">nothing new</string>
     <string name="radar_failed">not reachable</string>
+    <!-- Follow a rubric (1.12.2026) -->
+    <string name="radar_rubrics">Categories</string>
+    <string name="radar_rubric">Category</string>
+    <string name="radar_rubric_important">Category · only important</string>
+    <string name="radar_rubric_all">Category · every post</string>
+    <string name="radar_fold">Hide latest posts of %1$s</string>
+    <string name="radar_unfold">Show latest posts of %1$s</string>
+    <string name="radar_open_rubric">Open category</string>
+    <plurals name="radar_all_new">
+        <item quantity="one">The new post</item>
+        <item quantity="other">All %d new posts</item>
+    </plurals>
+    <plurals name="radar_sources">
+        <item quantity="one">%d source</item>
+        <item quantity="other">%d sources</item>
+    </plurals>
+    <string name="follow_rubric_title">Follow %1$s</string>
+    <string name="follow_rubric_text">It shows up in Radar, with new posts since your last visit counted.</string>
+    <string name="follow_level_off">No notifications</string>
+    <string name="follow_level_off_text">Only in Radar</string>
+    <string name="follow_level_important">Only important</string>
+    <string name="follow_level_important_text">When at least three sources report the same story, or a supernova ignites</string>
+    <string name="follow_level_all">Every new post</string>
+    <string name="follow_level_all_text">Collected, at most one notification per check</string>
     <string name="radar_empty_title">You don\'t follow anything yet</string>
     <string name="radar_empty_text">Tap the bell on a topic or a source. Radar then shows what is new there. Following also notifies you of new posts.</string>
     <string name="radar_hints">In the sky right now</string>

@@ -60,11 +60,13 @@ class FollowChecker @Inject constructor(
         val follows = dao.all()
         val s = settings.settings.first()
         // switched off: follows only fill Radar, which asks the API itself
-        if (follows.isEmpty() || !s.followNotify) return 0
+        if (follows.none { it.level != FollowEntity.LEVEL_OFF } || !s.followNotify) return 0
         val lang = s.contentLang
         var failed = 0
         var news = 0
         for (f in follows) {
+            // switched off for this follow (rubrics by default): Radar asks the API itself, nothing to check here
+            if (f.level == FollowEntity.LEVEL_OFF) continue
             val target = FollowRepository.targetOf(f.kind, f.ref) ?: continue
             val items = try {
                 feed.firstPage(target, lang).items
@@ -72,7 +74,7 @@ class FollowChecker @Inject constructor(
                 failed++
                 continue
             }
-            val fresh = newer(items, f.lastSeen, f.knownIds())
+            val fresh = newer(items, f.lastSeen, f.knownIds()).filter { f.level != FollowEntity.LEVEL_IMPORTANT || important(it) }
             val known = items.joinToString(",") { it.id.toString() }
             if (fresh.isEmpty() && known == f.known) continue
             dao.seen(f.kind, f.ref, items.maxOfOrNull { it.publishedAt.toEpochMilli() } ?: f.lastSeen, known)
@@ -80,13 +82,16 @@ class FollowChecker @Inject constructor(
             notifier.notify(f, fresh)
             news++
         }
-        if (failed == follows.size) throw ApiException.Network(java.io.IOException("every follow failed"))
+        if (failed > 0 && failed == follows.count { it.level != FollowEntity.LEVEL_OFF }) throw ApiException.Network(java.io.IOException("every follow failed"))
         return news
     }
 
     companion object {
         /** A post picked up late still counts as new when it is at most this much older than the newest known one. */
         val LATE: Duration = Duration.ofHours(48)
+
+        /** Level “only important”: a story that at least three sources report, or a post of a supernova. */
+        fun important(item: Item): Boolean = (item.bundle?.also?.size ?: 0) + 1 >= 3 || item.topic?.supernova == true
 
         /**
          * The posts to announce, newest first. With the ids of the last check ([known]): every post that was not among
@@ -181,7 +186,7 @@ class AndroidFollowNotifier @Inject constructor(@ApplicationContext private val 
         NotificationManagerCompat.from(context).notify((follow.kind + ":" + follow.ref).hashCode(), n)
     }
 
-    /** planetfoss://topic/<key> or planetfoss://source/<slug>, only for this package. */
+    /** planetfoss://rubric/<slug>, planetfoss://topic/<key> or planetfoss://source/<slug>, only for this package. */
     private fun open(f: FollowEntity): PendingIntent {
         val intent = Intent(Intent.ACTION_VIEW, "planetfoss://${f.kind}/${f.ref}".toUri(), context, MainActivity::class.java)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)

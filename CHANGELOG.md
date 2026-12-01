@@ -5,6 +5,14 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+- Follow a rubric (wish from the Fediverse: "pin all security posts", `planetfoss.net/docs/rubrik-folgen.md`): the bell
+  on a rubric page puts it into Radar right away, without notifications. A sheet offers three levels: no notifications,
+  only important (a story at least three sources report, or a supernova) and every new post. Radar lists followed
+  rubrics first, with their colour, the number of new posts and their three newest headlines, folded open. Their posts
+  stay out of the common list below, which keeps the followed topics and sources. Notifications of a rubric open it
+  (`planetfoss://rubric/<slug>`). Database version 7 (notification level per follow; topics and sources keep "every post").
+
 ## [0.6.6] - 2026-11-24
 
 ### Added

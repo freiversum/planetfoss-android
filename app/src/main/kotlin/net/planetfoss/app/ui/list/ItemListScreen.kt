@@ -10,6 +10,8 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -150,7 +152,8 @@ fun ItemListScreen(
                         navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.back)) } },
                         actions = {
                             if (vm.hideable != null) HideButton(vm, title)
-                            if (vm.followable != null) FollowButton(vm, title)
+                            if (vm.followable?.first == net.planetfoss.app.data.FollowRepository.RUBRIC) RubricFollowButton(vm, title)
+                            else if (vm.followable != null) FollowButton(vm, title)
                         },
                         scrollBehavior = scroll,
                     )
@@ -442,6 +445,66 @@ private fun FollowButton(vm: ItemListViewModel, title: String) {
             stringResource(if (followed) R.string.unfollow else R.string.follow),
             tint = if (followed) androidx.compose.material3.MaterialTheme.colorScheme.primary else androidx.compose.material3.LocalContentColor.current,
         )
+    }
+}
+
+/**
+ * Follow a rubric (1.12.2026): it goes into Radar right away, without notifications – Security alone brings about ten posts a
+ * day. The sheet then offers “only important” (three sources or a supernova) and “every post”; those ask for the permission.
+ */
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+@Composable
+private fun RubricFollowButton(vm: ItemListViewModel, title: String) {
+    val level by vm.followLevel.collectAsStateWithLifecycle()
+    var sheet by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf(false) }
+    var wanted by androidx.compose.runtime.remember { androidx.compose.runtime.mutableIntStateOf(0) }
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val request = net.planetfoss.app.ui.components.rememberNotifyRequest { granted ->
+        if (granted) vm.setFollowLevel(wanted)
+        else android.widget.Toast.makeText(context, R.string.follow_needs_notifications, android.widget.Toast.LENGTH_LONG).show()
+    }
+    val on = level != null
+    IconButton(onClick = { if (!on) vm.followQuietly(title); sheet = true }) {
+        Icon(
+            if (on) Icons.Filled.Notifications else Icons.Outlined.Notifications,
+            stringResource(R.string.follow_rubric_title, title),
+            tint = if (on) androidx.compose.material3.MaterialTheme.colorScheme.primary else androidx.compose.material3.LocalContentColor.current,
+        )
+    }
+    if (sheet) {
+        androidx.compose.material3.ModalBottomSheet(onDismissRequest = { sheet = false }) {
+            androidx.compose.foundation.layout.Column(Modifier.padding(horizontal = Space.l).padding(bottom = Space.l)) {
+                Text(stringResource(R.string.follow_rubric_title, title), style = androidx.compose.material3.MaterialTheme.typography.titleLarge)
+                Text(
+                    stringResource(R.string.follow_rubric_text), style = androidx.compose.material3.MaterialTheme.typography.bodyMedium,
+                    color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(top = Space.xs, bottom = Space.s),
+                )
+                val options = listOf(
+                    Triple(net.planetfoss.app.data.db.FollowEntity.LEVEL_OFF, R.string.follow_level_off, R.string.follow_level_off_text),
+                    Triple(net.planetfoss.app.data.db.FollowEntity.LEVEL_IMPORTANT, R.string.follow_level_important, R.string.follow_level_important_text),
+                    Triple(net.planetfoss.app.data.db.FollowEntity.LEVEL_ALL, R.string.follow_level_all, R.string.follow_level_all_text),
+                )
+                androidx.compose.foundation.layout.Column(Modifier.selectableGroup()) {
+                    options.forEach { (value, label, text) ->
+                        val selected = level == value
+                        androidx.compose.material3.ListItem(
+                            headlineContent = { Text(stringResource(label)) },
+                            supportingContent = { Text(stringResource(text)) },
+                            leadingContent = { androidx.compose.material3.RadioButton(selected = selected, onClick = null) },
+                            colors = androidx.compose.material3.ListItemDefaults.colors(containerColor = androidx.compose.ui.graphics.Color.Transparent),
+                            modifier = Modifier.selectable(selected = selected, role = androidx.compose.ui.semantics.Role.RadioButton) {
+                                if (value == net.planetfoss.app.data.db.FollowEntity.LEVEL_OFF) vm.setFollowLevel(value) else { wanted = value; request() }
+                            },
+                        )
+                    }
+                }
+                androidx.compose.material3.TextButton(
+                    onClick = { vm.unfollow(); sheet = false },
+                    modifier = Modifier.padding(top = Space.s),
+                ) { Text(stringResource(R.string.unfollow)) }
+            }
+        }
     }
 }
 

@@ -86,7 +86,17 @@ data class FollowEntity(
     val lastSeen: Long,
     val addedAt: Long,
     @androidx.room.ColumnInfo(defaultValue = "") val known: String = "",
+    /** Notifications for this follow (since 1.12.2026): [LEVEL_OFF], [LEVEL_IMPORTANT] or [LEVEL_ALL]. Topics and sources so far: all. */
+    @androidx.room.ColumnInfo(defaultValue = "2") val level: Int = LEVEL_ALL,
 ) {
+    companion object {
+        /** Only in Radar, no notification. The default for rubrics: Security alone brings about ten posts a day. */
+        const val LEVEL_OFF = 0
+        /** Only stories that at least three sources report, or a supernova. */
+        const val LEVEL_IMPORTANT = 1
+        const val LEVEL_ALL = 2
+    }
+
     fun knownIds(): Set<Long> = known.split(',').mapNotNull { it.toLongOrNull() }.toSet()
 }
 
@@ -266,6 +276,10 @@ interface FollowDao {
     /** After a check: [at] moves the mark forward only, [known] replaces the ids of the first page. */
     @Query("UPDATE follow SET lastSeen = MAX(lastSeen, :at), known = :known WHERE kind = :kind AND ref = :ref")
     suspend fun seen(kind: String, ref: String, at: Long, known: String)
+
+    /** New notification level; everything up to [now] counts as known, so switching on announces nothing old. */
+    @Query("UPDATE follow SET level = :level, lastSeen = MAX(lastSeen, :now), known = '' WHERE kind = :kind AND ref = :ref")
+    suspend fun setLevel(kind: String, ref: String, level: Int, now: Long)
 }
 
 @Database(
@@ -273,9 +287,9 @@ interface FollowDao {
         ItemEntity::class, ListEntryEntity::class, ListMetaEntity::class, NovaListEntity::class, SeenSupernovaEntity::class,
         SavedItemEntity::class, MyStarEntity::class, FollowEntity::class,
     ],
-    version = 6,
+    version = 7,
     exportSchema = true,
-    autoMigrations = [AutoMigration(from = 1, to = 2), AutoMigration(from = 2, to = 3), AutoMigration(from = 3, to = 4), AutoMigration(from = 4, to = 5), AutoMigration(from = 5, to = 6)],
+    autoMigrations = [AutoMigration(from = 1, to = 2), AutoMigration(from = 2, to = 3), AutoMigration(from = 3, to = 4), AutoMigration(from = 4, to = 5), AutoMigration(from = 5, to = 6), AutoMigration(from = 6, to = 7)],
 )
 abstract class AppDatabase : RoomDatabase() {
     abstract fun feedDao(): FeedDao

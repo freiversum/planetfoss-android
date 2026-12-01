@@ -12,7 +12,7 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 /**
- * Topics and sources the user follows – the app's answer to the website's RSS feeds per topic and source.
+ * Rubrics, topics and sources the user follows – the app's answer to the website's RSS feeds (rubrics since 1.12.2026).
  * Stored only on the phone; the follow check asks the public API for their first page, nothing more.
  */
 @Singleton
@@ -23,11 +23,14 @@ class FollowRepository @Inject constructor(private val dao: FollowDao, private v
      * Follow [target] (a topic or source list). The posts on screen ([known], their ids) and everything up to [newest]
      * (epoch ms) count as known, so only later ones are announced.
      */
-    suspend fun follow(target: ListTarget, label: String, newest: Long?, known: Collection<Long> = emptyList()) {
+    suspend fun follow(target: ListTarget, label: String, newest: Long?, known: Collection<Long> = emptyList(), level: Int = defaultLevel(target)) {
         val (kind, ref) = kindRef(target) ?: return
-        dao.insert(FollowEntity(kind, ref, label.ifBlank { ref }, newest ?: clock.millis(), clock.millis(), known.joinToString(",")))
+        dao.insert(FollowEntity(kind, ref, label.ifBlank { ref }, newest ?: clock.millis(), clock.millis(), known.joinToString(","), level))
         widgets.radarChanged()
     }
+
+    /** Notifications for one follow: off, only important stories, every post. */
+    suspend fun setLevel(kind: String, ref: String, level: Int) = dao.setLevel(kind, ref, level, clock.millis())
 
     /** Before notifications for follows are switched on: what was published while they were off is not announced. */
     suspend fun restartMarks() = dao.restart(clock.millis())
@@ -40,9 +43,14 @@ class FollowRepository @Inject constructor(private val dao: FollowDao, private v
     companion object {
         const val TOPIC = "topic"
         const val SOURCE = "source"
+        const val RUBRIC = "rubric"
 
-        /** Only topic and source lists can be followed. */
+        /** Rubrics start without notifications (many posts a day), topics and sources announce every post as before. */
+        fun defaultLevel(target: ListTarget): Int = if (target is ListTarget.Rubric) FollowEntity.LEVEL_OFF else FollowEntity.LEVEL_ALL
+
+        /** Only rubric, topic and source lists can be followed. */
         fun kindRef(target: ListTarget): Pair<String, String>? = when (target) {
+            is ListTarget.Rubric -> RUBRIC to target.slug
             is ListTarget.Topic -> TOPIC to target.topicKey
             is ListTarget.Source -> SOURCE to target.slug
             else -> null
@@ -50,6 +58,7 @@ class FollowRepository @Inject constructor(private val dao: FollowDao, private v
 
         fun targetOf(kind: String, ref: String): ListTarget? = runCatching {
             when (kind) {
+                RUBRIC -> ListTarget.Rubric(ref).also { it.endpoint }
                 TOPIC -> ListTarget.Topic(ref).also { it.endpoint }
                 SOURCE -> ListTarget.Source(ref).also { it.endpoint }
                 else -> null
