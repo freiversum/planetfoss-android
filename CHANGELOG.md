@@ -17,6 +17,7 @@ versions follow [Semantic Versioning](https://semver.org/).
 - Build: the release commit pins its versionCode in `gradle.properties` (`PLANETFOSS_VERSION_CODE`), so F-Droid's update
   check can read it per tag; a tagged build stops if the value and the commit count disagree. The F-Droid recipe in
   `docs/08-release.md` is checked: v0.6.6 builds reproducibly in F-Droid's buildserver image.
+  `tools/release-commit.sh X.Y.Z` writes the code, commits and tags; it refuses without both store changelogs.
 
 ## [0.6.6] - 2026-11-24
 

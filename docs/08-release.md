@@ -57,6 +57,12 @@ code of that very commit, `$(( $(git rev-list --count HEAD) + 1 + 140 ))` before
 build takes that value and stops if it differs from the count (unless the clone is shallow, where the count would be
 wrong anyway); between releases the stale value is ignored. F-Droid reads it per tag through `UpdateCheckData`.
 
+`tools/release-commit.sh X.Y.Z` does the release commit and the tag: it checks branch `main`, a clean tree, the
+heading `## [X.Y.Z]` in `CHANGELOG.md` and both store changelogs `changelogs/<code>.txt` (they may still be
+uncommitted and then go into the release commit), writes `PLANETFOSS_VERSION` and `PLANETFOSS_VERSION_CODE`, commits
+"Release X.Y.Z" and tags `vX.Y.Z`. `tools/release-commit.sh --code` prints the code the next commit gets, for naming the
+changelog files. Nothing is pushed.
+
 ## Baseline profile (2026-10-31)
 
 `app/src/main/baseline-prof.txt` lists the classes and methods the start and the first minutes need (scrolling
