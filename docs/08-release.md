@@ -49,6 +49,14 @@ Status: 2026-10-30. Preparation; the release itself waits for the decisions belo
 - Release notes: first line one sentence for users, then the changes, the install note, and the hidden lines
   `<!-- lui:de … -->` / `<!-- lui:en … -->` for the project page on linuxundich.de.
 
+## versionCode in the release commit (2026-12-01)
+
+The versionCode is the commit count + 140, which F-Droid's update check cannot read from `build.gradle.kts`. So the
+release commit ("Release X.Y.Z") is no longer empty: it sets `PLANETFOSS_VERSION_CODE` in `gradle.properties` to the
+code of that very commit, `$(( $(git rev-list --count HEAD) + 1 + 140 ))` before committing. On the tagged commit the
+build takes that value and stops if it differs from the count (unless the clone is shallow, where the count would be
+wrong anyway); between releases the stale value is ignored. F-Droid reads it per tag through `UpdateCheckData`.
+
 ## Baseline profile (2026-10-31)
 
 `app/src/main/baseline-prof.txt` lists the classes and methods the start and the first minutes need (scrolling
@@ -82,7 +90,7 @@ the benchmark packages were uninstalled from the phone afterwards.
 | # | Question | Notes |
 |---|---|---|
 | 1 | Version | **decided 2026-10-30:** the first release is `v0.2.0` (`v0.1.0` stays a local tag, 0dd9738) |
-| 2 | Repository | `gh:freiversum/planetfoss-android`, public – **stays private for now** (2026-10-30); F-Droid needs it public |
+| 2 | Repository | `gh:freiversum/planetfoss-android`, private until 2026-11-17, **public since** (F-Droid needs it public) |
 | 3 | App icon / wordmark licence | **decided 2026-10-30:** CC BY-SA 4.0; the name stays with the official builds (`LICENSES.md`) |
 | 4 | F-Droid AntiFeature `NonFreeNet` | **decided 2026-10-30: yes** – the app depends on planetfoss.net, whose server code is not public; drop it once that code is published |
 | 5 | ~~F-Droid AntiFeature `Tracking`~~ | decided 2026-10-30: counting opened articles and seen sponsor cards is **opt-in** (Settings → Anonymous counting, off by default; renamed 2026-11-07), so no `Tracking` flag |
@@ -90,9 +98,17 @@ the benchmark packages were uninstalled from the phone afterwards.
 | 6 | F-Droid AntiFeature `Ads` | **decided 2026-10-30:** only once ads are switched on in the planetfoss.net backend (the app shows sponsor cards and mentions them in its settings only then) |
 | 7 | Screenshots | **done 2026-10-30:** `fastlane/metadata/android/*/images` (phone light and dark, ten-inch tablet), taken against `tools/demo-server.py` – only Christoph's own posts and images from linuxundich.de, made-up times and star counts; status bar in Android's demo mode |
 
-## F-Droid recipe (draft, submitted by Christoph)
+## F-Droid recipe (checked 2026-12-01, submitted by Christoph)
+
+`metadata/net.planetfoss.app.yml` for fdroiddata, formatted by `fdroid rewritemeta`; `fdroid lint` with fdroiddata's
+config passes. The submission (merge request on gitlab.com/fdroid/fdroiddata) is Christoph's.
 
 ```yaml
+AntiFeatures:
+  NonFreeNet:
+    en-US: Shows the news of planetfoss.net, whose server software is not published.
+    de: Zeigt die Nachrichten von planetfoss.net, dessen Server-Software nicht veröffentlicht
+      ist.
 Categories:
   - News
 License: GPL-3.0-or-later
@@ -103,32 +119,40 @@ IssueTracker: https://github.com/freiversum/planetfoss-android/issues
 Changelog: https://github.com/freiversum/planetfoss-android/blob/main/CHANGELOG.md
 
 AutoName: PlanetFOSS
-AntiFeatures:
-  NonFreeNet:
-    en-US: Shows the news of planetfoss.net, whose server software is not published.
-    de: Zeigt die Nachrichten von planetfoss.net, dessen Server-Software nicht veröffentlicht ist.
-  # Ads: add once ads are switched on at planetfoss.net (own sponsor cards, affiliate tiles)
 
 RepoType: git
 Repo: https://github.com/freiversum/planetfoss-android.git
+Binaries: 
+  https://github.com/freiversum/planetfoss-android/releases/download/v%v/planetfoss-%v.apk
 
 Builds:
-  - versionName: 0.5.1
-    versionCode: 98
-    commit: v0.5.1
+  - versionName: 0.6.6
+    versionCode: 219
+    commit: v0.6.6
     subdir: app
     gradle:
       - yes
 
-AllowedAPKSigningKeys: 164875b3462be321c125b3c07127827346afbfdf5ec54afa234697471c70caa6  # only with reproducible builds
+AllowedAPKSigningKeys: 164875b3462be321c125b3c07127827346afbfdf5ec54afa234697471c70caa6
+
 AutoUpdateMode: Version
 UpdateCheckMode: Tags
-CurrentVersion: 0.5.1
-CurrentVersionCode: 98
+UpdateCheckData: gradle.properties|PLANETFOSS_VERSION_CODE=(\d+)||v(.+)
+CurrentVersion: 0.6.6
+CurrentVersionCode: 219
 ```
 
-AntiFeatures per decisions 4–6: `NonFreeNet` now, no `Tracking`, `Ads` later. The `versionCode` comes from `git rev-list --count`,
-so F-Droid needs the full history (default for its build server).
+- **Reproducible:** 2026-12-01 on tinytin in `registry.gitlab.com/fdroid/fdroidserver:buildserver-trixie`, run like the
+  "fdroid build" job of fdroiddata's CI (`fdroid build --test --refresh-scanner --on-server net.planetfoss.app:219`,
+  fdroidserver master, OpenJDK 21, Gradle 9.8.2 via gradlew-fdroid): build from the public tag `v0.6.6`, scanner clean,
+  and "compared built binary to supplied reference binary successfully" against the GitHub APK – F-Droid would ship the
+  APK signed with our key (`AllowedAPKSigningKeys`), so GitHub and F-Droid installs update each other. The v3-only
+  signature is fine for apksigcopier. Every release APK on GitHub must therefore be built from the tag, unchanged.
+- **Update check:** fdroidserver reads `UpdateCheckData` per tag as `file|regex|file|regex`; an empty version file means
+  the regex runs on the tag name. Tags before the first one with `PLANETFOSS_VERSION_CODE` (v0.6.6 and older) are
+  skipped, so the first release after the submission is the first one found automatically.
+- **AntiFeatures:** `NonFreeNet` per decision 4. `Ads` and the always-on sponsor count (5b, maybe read as `Tracking`) are
+  open again, see the backlog: the ad code is live in the app even while no ad is booked.
 
 ## Google Play (2026-11-10)
 

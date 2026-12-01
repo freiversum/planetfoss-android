@@ -44,8 +44,25 @@ val gitCommitCount: Int = git("rev-list", "--count", "HEAD")?.toIntOrNull() ?: 1
 val versionCodeOffset = 140
 val gitShortSha: String = git("rev-parse", "--short=8", "HEAD") ?: "unknown"
 val gitIsDirty: Boolean = git("status", "--porcelain") != null
-val appVersionName: String = git("describe", "--tags", "--exact-match", "HEAD")?.removePrefix("v")
+val gitExactTag: String? = git("describe", "--tags", "--exact-match", "HEAD")
+val appVersionName: String = gitExactTag?.removePrefix("v")
     ?: ("$baseVersion-dev+$gitCommitCount.g$gitShortSha" + if (gitIsDirty) ".dirty" else "")
+
+/**
+ * The release commit writes its versionCode into gradle.properties (PLANETFOSS_VERSION_CODE), so F-Droid's update
+ * check can read it from the tag (UpdateCheckData). On a tagged commit that value wins; it has to match the count,
+ * otherwise the build stops. Between releases the stale value is ignored and the count is used.
+ */
+val computedVersionCode: Int = gitCommitCount + versionCodeOffset
+val pinnedVersionCode: Int? = providers.gradleProperty("PLANETFOSS_VERSION_CODE").orNull?.toIntOrNull()
+val appVersionCode: Int = if (gitExactTag != null && pinnedVersionCode != null) {
+    check(pinnedVersionCode == computedVersionCode || git("rev-parse", "--is-shallow-repository") == "true") {
+        "PLANETFOSS_VERSION_CODE=$pinnedVersionCode in gradle.properties, but tag $gitExactTag has $computedVersionCode"
+    }
+    pinnedVersionCode
+} else {
+    computedVersionCode
+}
 
 /**
  * Where the app API lives. Release: planetfoss.net. Debug builds can point at the
@@ -78,7 +95,7 @@ android {
         // Android 14+: the versions that still get security updates from Google (bulletin 2026-10)
         minSdk = 34
         targetSdk = 37
-        versionCode = gitCommitCount + versionCodeOffset
+        versionCode = appVersionCode
         versionName = appVersionName
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }

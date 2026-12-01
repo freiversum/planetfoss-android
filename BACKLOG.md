@@ -50,7 +50,10 @@
   - [x] v0.2.0 tagged (versionCode 67), changelogs in fastlane and CHANGELOG.md
   - [x] Release key created, v0.2.0 signed (`dist/planetfoss-0.2.0.apk`, docs/08-release.md) – back up the key file
   - [x] Public repository github.com/linuxundich/planetfoss-android with a signed APK on the releases page (2026-11-17)
-  - [ ] F-Droid submission (Christoph)
+  - [x] F-Droid: versionCode pinned in the release commit (`PLANETFOSS_VERSION_CODE`) for the update check (2026-12-01)
+  - [x] F-Droid: v0.6.6 builds reproducibly in the buildserver image, recipe passes `fdroid lint` (2026-12-01, docs/08-release.md)
+  - [ ] F-Droid: decide `Ads` (and `Tracking` for the always-on sponsor count) before the submission (Christoph)
+  - [ ] F-Droid submission (Christoph): merge request on fdroiddata with the recipe from docs/08-release.md
   - [ ] F-Droid metadata: AntiFeature `Ads` (own sponsor cards and affiliate tiles once ads are on at planetfoss.net);
         submission by Christoph only
 - [x] Fair to the sources, phases 1–3 (2026-10-30): tracker protection for third-party trackers only,

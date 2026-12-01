@@ -13,6 +13,11 @@ versions follow [Semantic Versioning](https://semver.org/).
   stay out of the common list below, which keeps the followed topics and sources. Notifications of a rubric open it
   (`planetfoss://rubric/<slug>`). Database version 7 (notification level per follow; topics and sources keep "every post").
 
+### Changed
+- Build: the release commit pins its versionCode in `gradle.properties` (`PLANETFOSS_VERSION_CODE`), so F-Droid's update
+  check can read it per tag; a tagged build stops if the value and the commit count disagree. The F-Droid recipe in
+  `docs/08-release.md` is checked: v0.6.6 builds reproducibly in F-Droid's buildserver image.
+
 ## [0.6.6] - 2026-11-24
 
 ### Added
