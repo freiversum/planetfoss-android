@@ -107,7 +107,9 @@ the benchmark packages were uninstalled from the phone afterwards.
 ## F-Droid recipe (checked 2026-12-01, submitted by Christoph)
 
 `metadata/net.planetfoss.app.yml` for fdroiddata, formatted by `fdroid rewritemeta`; `fdroid lint` with fdroiddata's
-config passes. The submission (merge request on gitlab.com/fdroid/fdroiddata) is Christoph's.
+config passes. fdroiddata wants the full commit hash in `commit` (not the tag); checkupdates fills it in for later
+releases. The submission (merge request on gitlab.com/fdroid/fdroiddata) is Christoph's; a copy of the file lies in
+`dist/fdroid/` (not in Git).
 
 ```yaml
 AntiFeatures:
@@ -139,7 +141,7 @@ Binaries:
 Builds:
   - versionName: 0.6.6
     versionCode: 219
-    commit: v0.6.6
+    commit: 09c09364afaa1bc230b31931925c8919df224b88
     subdir: app
     gradle:
       - yes
