@@ -139,9 +139,9 @@ Binaries:
   https://github.com/freiversum/planetfoss-android/releases/download/v%v/planetfoss-%v.apk
 
 Builds:
-  - versionName: 0.6.6
-    versionCode: 219
-    commit: 09c09364afaa1bc230b31931925c8919df224b88
+  - versionName: 0.6.7
+    versionCode: 231
+    commit: 485c5d1fb486f7d202893c102224c76f0f6fd36b
     subdir: app
     gradle:
       - yes
@@ -151,8 +151,8 @@ AllowedAPKSigningKeys: 164875b3462be321c125b3c07127827346afbfdf5ec54afa234697471
 AutoUpdateMode: Version
 UpdateCheckMode: Tags
 UpdateCheckData: gradle.properties|PLANETFOSS_VERSION_CODE=(\d+)||v(.+)
-CurrentVersion: 0.6.6
-CurrentVersionCode: 219
+CurrentVersion: 0.6.7
+CurrentVersionCode: 231
 ```
 
 - **Reproducible:** 2026-12-01 on tinytin in `registry.gitlab.com/fdroid/fdroidserver:buildserver-trixie`, run like the
@@ -240,6 +240,18 @@ CurrentVersionCode: 219
   declaration: not labelled) per Claude in Chrome. Play's only warning: no native debug symbols; the console asked
   nothing about the "Nearby devices" permission. Google approved and published it the same day. Data safety: see the
   last section.
+
+## Release 0.6.7 (2026-12-01, GitHub and F-Droid)
+
+Released the day the F-Droid merge request was opened (https://gitlab.com/fdroid/fdroiddata/-/merge_requests/60052),
+so a tag carries `PLANETFOSS_VERSION_CODE` and the `checkupdates` job of fdroiddata's CI passes (it failed for 0.6.6:
+no tag had the value). First release with `tools/release-commit.sh` (versionCode 231). Built from the tag on tinytin
+(`werkbank gradle planetfoss-android --release`, with `:core:test :app:testDebugUnitTest :app:lintRelease`), signed
+with the release key; installed in the Werkbank emulator as an update over 0.6.6 (database 6 → 7), following
+Security & Privacy put it on top of Radar with its newest headlines, no crash. APK `dist/planetfoss-0.6.7.apk`
+(SHA-256 `291e26e09ac538d631e15f7be3d22996f87db4906fd7532f4f134491b27e97d5`) on the GitHub releases page, bundle
+`dist/planetfoss-0.6.7.aab` (SHA-256 `5bdba04041ea50506a54ca0be20d453950a997e13227dd0b975eeaa58159b497`) not uploaded
+to Google Play yet. The recipe in the merge request now builds 0.6.7; `fdroid checkupdates` finds it locally.
 
 ## Release 0.6.6 (2026-11-24, Google Play)
 
