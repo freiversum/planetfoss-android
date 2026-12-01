@@ -52,10 +52,9 @@
   - [x] Public repository github.com/linuxundich/planetfoss-android with a signed APK on the releases page (2026-11-17)
   - [x] F-Droid: versionCode pinned in the release commit (`PLANETFOSS_VERSION_CODE`) for the update check (2026-12-01)
   - [x] F-Droid: v0.6.6 builds reproducibly in the buildserver image, recipe passes `fdroid lint` (2026-12-01, docs/08-release.md)
-  - [ ] F-Droid: decide `Ads` (and `Tracking` for the always-on sponsor count) before the submission (Christoph)
+  - [x] F-Droid: `Ads` in the recipe from the first submission, its text names the anonymous sponsor count (2026-12-01)
   - [ ] F-Droid submission (Christoph): merge request on fdroiddata with the recipe from docs/08-release.md
-  - [ ] F-Droid metadata: AntiFeature `Ads` (own sponsor cards and affiliate tiles once ads are on at planetfoss.net);
-        submission by Christoph only
+  - [x] F-Droid metadata: AntiFeature `Ads` (in the recipe since 2026-12-01)
 - [x] Fair to the sources, phases 1–3 (2026-10-30): tracker protection for third-party trackers only,
       referer; support links and "open in the user's browser" per source; own sponsor cards
 - [x] Fair to the sources, phase 4: publishers section on planetfoss.net/ueber/#betreiber covers the app, support links, reach on request
@@ -78,7 +77,7 @@
 - [x] Decision D1 built (2026-11-10): seen sponsor cards are reported without the opt-in; PRIVACY.md, settings and setup texts, docs/08-release.md updated
 - [x] Google Play internal test, v0.6.0 from the Play Store on the Pixel 10 (2026-11-10): setup assistant, Latest, Radar, Discover, Saved, logbook, weekly review, supernovas, search, article in the Custom Tab, save, follow (asks for the notification permission), settings; no crash in logcat
 - [x] (2026-11-19, `settings_privacy_note_ads`, shown once sponsor cards arrive) Settings → Privacy text (`settings_privacy_note`) did not yet say that seen sponsor cards are counted without opt-in; add it for when ads are switched on (the explain text under *Count for the sources* already does)
-- [ ] F-Droid text: AntiFeature `Ads` on, mention the always-on sponsor count (may be read as `Tracking`); Play: Data safety "app interactions", ads "yes"
+- [x] F-Droid text: AntiFeature `Ads` on, mention the always-on sponsor count (may be read as `Tracking`); Play: Data safety "app interactions", ads "yes" (2026-12-01)
 - [x] Ads in the app: own placements `app_feed`/`app_list` and `/api/app/v1/ads` are built and live (server, lui-ads, app; plan in
       planetfoss.net `ANZEIGEN-APP.md`); no ad is booked for the app yet
 - [x] Ads in the app seen on the Pixel 10 against the test environment with two demo ads (2026-11-19): standard card on

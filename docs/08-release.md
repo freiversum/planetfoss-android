@@ -95,7 +95,7 @@ the benchmark packages were uninstalled from the phone afterwards.
 | 4 | F-Droid AntiFeature `NonFreeNet` | **decided 2026-10-30: yes** – the app depends on planetfoss.net, whose server code is not public; drop it once that code is published |
 | 5 | ~~F-Droid AntiFeature `Tracking`~~ | decided 2026-10-30: counting opened articles and seen sponsor cards is **opt-in** (Settings → Anonymous counting, off by default; renamed 2026-11-07), so no `Tracking` flag |
 | 5b | D1 (2026-11-06, confirmed and built 2026-11-10) | seen sponsor cards are counted **without** opt-in, like ad views on the website (id, slot, language, no IP, no identifier); counting opened articles stays opt-in. F-Droid may read the always-on count as `Tracking`: say so in the submission and accept the flag if they set it. Play: Data safety lists app interactions (anonymous, not linked to a person), ads declaration “yes” |
-| 6 | F-Droid AntiFeature `Ads` | **decided 2026-10-30:** only once ads are switched on in the planetfoss.net backend (the app shows sponsor cards and mentions them in its settings only then) |
+| 6 | F-Droid AntiFeature `Ads` | ~~decided 2026-10-30: only once ads are switched on~~ – **changed 2026-12-01: set from the first submission**, since the sponsor cards are built into the app and live on the server even while no ad is booked |
 | 7 | Screenshots | **done 2026-10-30:** `fastlane/metadata/android/*/images` (phone light and dark, ten-inch tablet), taken against `tools/demo-server.py` – only Christoph's own posts and images from linuxundich.de, made-up times and star counts; status bar in Android's demo mode |
 
 ## F-Droid recipe (checked 2026-12-01, submitted by Christoph)
@@ -105,6 +105,11 @@ config passes. The submission (merge request on gitlab.com/fdroid/fdroiddata) is
 
 ```yaml
 AntiFeatures:
+  Ads:
+    en-US: Shows sponsor cards booked directly at planetfoss.net, no ad networks.
+      Seen cards are counted anonymously (no identifier, no IP address).
+    de: Zeigt Sponsor-Karten, die direkt bei planetfoss.net gebucht werden, keine
+      Werbenetzwerke. Gesehene Karten werden anonym gezählt (ohne Kennung, ohne IP-Adresse).
   NonFreeNet:
     en-US: Shows the news of planetfoss.net, whose server software is not published.
     de: Zeigt die Nachrichten von planetfoss.net, dessen Server-Software nicht veröffentlicht
@@ -151,8 +156,8 @@ CurrentVersionCode: 219
 - **Update check:** fdroidserver reads `UpdateCheckData` per tag as `file|regex|file|regex`; an empty version file means
   the regex runs on the tag name. Tags before the first one with `PLANETFOSS_VERSION_CODE` (v0.6.6 and older) are
   skipped, so the first release after the submission is the first one found automatically.
-- **AntiFeatures:** `NonFreeNet` per decision 4. `Ads` and the always-on sponsor count (5b, maybe read as `Tracking`) are
-  open again, see the backlog: the ad code is live in the app even while no ad is booked.
+- **AntiFeatures:** `NonFreeNet` per decision 4, `Ads` per decision 6 (changed 2026-12-01). Its text names the
+  always-on anonymous count of seen sponsor cards (5b); no `Tracking` from our side, accept it if the reviewers set it.
 
 ## Google Play (2026-11-10)
 
