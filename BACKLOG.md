@@ -53,7 +53,7 @@
   - [x] F-Droid: versionCode pinned in the release commit (`PLANETFOSS_VERSION_CODE`) for the update check (2026-12-01)
   - [x] F-Droid: v0.6.6 builds reproducibly in the buildserver image, recipe passes `fdroid lint` (2026-12-01, docs/08-release.md)
   - [x] F-Droid: `Ads` in the recipe from the first submission, its text names the anonymous sponsor count (2026-12-01)
-  - [ ] F-Droid submission (Christoph): merge request on fdroiddata with the recipe from docs/08-release.md
+  - [ ] F-Droid submission: merge request https://gitlab.com/fdroid/fdroiddata/-/merge_requests/60052 (opened 2026-12-01, waiting for CI and review)
   - [x] F-Droid metadata: AntiFeature `Ads` (in the recipe since 2026-12-01)
 - [x] Fair to the sources, phases 1–3 (2026-10-30): tracker protection for third-party trackers only,
       referer; support links and "open in the user's browser" per source; own sponsor cards
