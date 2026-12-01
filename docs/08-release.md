@@ -250,8 +250,9 @@ no tag had the value). First release with `tools/release-commit.sh` (versionCode
 with the release key; installed in the Werkbank emulator as an update over 0.6.6 (database 6 → 7), following
 Security & Privacy put it on top of Radar with its newest headlines, no crash. APK `dist/planetfoss-0.6.7.apk`
 (SHA-256 `291e26e09ac538d631e15f7be3d22996f87db4906fd7532f4f134491b27e97d5`) on the GitHub releases page, bundle
-`dist/planetfoss-0.6.7.aab` (SHA-256 `5bdba04041ea50506a54ca0be20d453950a997e13227dd0b975eeaa58159b497`) not uploaded
-to Google Play yet. The recipe in the merge request now builds 0.6.7; `fdroid checkupdates` finds it locally.
+`dist/planetfoss-0.6.7.aab` (SHA-256 `5bdba04041ea50506a54ca0be20d453950a997e13227dd0b975eeaa58159b497`) as release
+"0.6.7 (231)" in the closed test (Alpha), sent for review the same day per Claude in Chrome (only warning: no native
+debug symbols; the native code is two small AndroidX libraries, graphics path and datastore, about 10 KB per ABI). The recipe in the merge request now builds 0.6.7; `fdroid checkupdates` finds it locally.
 
 ## Release 0.6.6 (2026-11-24, Google Play)
 
