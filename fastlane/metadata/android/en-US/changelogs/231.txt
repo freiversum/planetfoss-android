@@ -1,0 +1,2 @@
+- Follow a whole rubric, such as Security: the bell puts it into Radar with its newest headlines
+- Notifications per rubric: off, only important (three sources or a supernova) or every new post
