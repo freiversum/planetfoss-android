@@ -5,6 +5,8 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.6.7] - 2026-12-01
+
 ### Added
 - Follow a rubric (wish from the Fediverse: "pin all security posts", `planetfoss.net/docs/rubrik-folgen.md`): the bell
   on a rubric page puts it into Radar right away, without notifications. A sheet offers three levels: no notifications,

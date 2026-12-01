@@ -643,6 +643,9 @@
     <string name="whatsnew_new">Neu</string>
     <string name="whatsnew_better">Besser</string>
     <string name="whatsnew_fixed">Behoben</string>
+    <string name="whatsnew_067_title">Rubriken folgen</string>
+    <string name="whatsnew_067_1">Folge einer ganzen Rubrik, etwa Security: Die Glocke auf der Rubrikseite holt sie ins Radar, dort zeigt sie ihre neuesten Schlagzeilen.</string>
+    <string name="whatsnew_067_2">Meldungen für eine Rubrik sind zuerst aus; wähle nur Wichtiges (drei Quellen oder eine Supernova) oder jeden neuen Beitrag.</string>
     <string name="whatsnew_066_title">Tablet-Modus und eigener Lesezeichendienst</string>
     <string name="whatsnew_066_1">Gespeichertes landet auf Wunsch auch in deinem Karakeep, linkding, Linkwarden oder Readeck: Einstellungen → Gespeichert → Lesezeichendienst.</string>
     <string name="whatsnew_066_2">Ist das Netz wieder da, lädt die App von selbst neu; offline sagt der Hinweis, wie alt der Stand ist, und Entdecken, Themen und Quellen zeigen ihn statt einer leeren Seite.</string>

@@ -83,6 +83,10 @@ data class ReleaseNotes(val version: String, val date: LocalDate, @StringRes val
  */
 val RELEASE_NOTES = listOf(
     ReleaseNotes(
+        "0.6.7", LocalDate.of(2026, 12, 1), R.string.whatsnew_067_title,
+        listOf(NoteKind.NEW to R.string.whatsnew_067_1, NoteKind.NEW to R.string.whatsnew_067_2),
+    ),
+    ReleaseNotes(
         "0.6.6", LocalDate.of(2026, 11, 24), R.string.whatsnew_066_title,
         listOf(
             NoteKind.NEW to R.string.whatsnew_066_5, NoteKind.NEW to R.string.whatsnew_066_6,

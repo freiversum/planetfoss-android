@@ -651,6 +651,9 @@
     <string name="whatsnew_new">New</string>
     <string name="whatsnew_better">Better</string>
     <string name="whatsnew_fixed">Fixed</string>
+    <string name="whatsnew_067_title">Follow rubrics</string>
+    <string name="whatsnew_067_1">Follow a whole rubric, such as Security: the bell on a rubric page puts it into Radar, where it shows its newest headlines.</string>
+    <string name="whatsnew_067_2">Notifications for a rubric are off at first; choose only important posts (three sources or a supernova) or every new post.</string>
     <string name="whatsnew_066_title">Tablet mode and your own bookmark service</string>
     <string name="whatsnew_066_1">Saved articles can also go to your own Karakeep, linkding, Linkwarden or Readeck: Settings → Saved → Bookmark service.</string>
     <string name="whatsnew_066_2">Back online, the app reloads by itself; offline the hint says how old the shown state is, and Discover, topics and sources show it instead of an empty page.</string>
