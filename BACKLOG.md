@@ -184,16 +184,16 @@
       the ten-inch tablet images (DE + EN); Google approved and published both the same day
 - [x] Data safety: the bookmark service added as "App activity › Other user-generated content" (optional, app
       functionality, not shared), sent for review 2026-11-24 (Christoph: yes; reasons in docs/08-release.md)
-- [ ] Check that the data safety change is approved and the store page lists the second data type
+- [x] Check that the data safety change is approved (published 2026-12-01, nothing left in review)
 - [ ] Google Play production access (Christoph), possible from about 2026-12-03:
-  - [ ] Wait until 12 testers have been opted in for 14 days in a row (2026-11-24: 12 testers for 5 days). If fewer than
+  - [x] Wait until 12 testers have been opted in for 14 days in a row (met on 2026-12-03, all three checks ticked on the dashboard) (2026-11-24: 12 testers for 5 days). If fewer than
         12 are left in between, the 14 days start again; the dashboard shows the count under *Production*
-  - [ ] On the day, look into Android Vitals → *Crashes and ANRs* (last 28 days): the application says there were none
-        (2026-11-24: none, no problems listed). If something shows up, change that answer first
-  - [ ] Dashboard → *Production* → *Apply for production access*: three parts (closed test, app, production
+  - [x] On the day, look into Android Vitals → *Crashes and ANRs* (last 28 days): the application says there were none
+        (2026-11-24: none, no problems listed; 2026-12-03: still none). If something shows up, change that answer first
+  - [x] Dashboard → *Production* → *Apply for production access* (sent 2026-12-03, 22:34): three parts (closed test, app, production
         readiness); copy the answers from docs/08-release.md, "Production access" (each field at most 300 characters,
         difficulty "easy", about 500 installs in the first year)
-  - [ ] Google reviews the application (usually up to 7 days); afterwards set up the production track and promote 0.6.6
+  - [ ] Google reviews the application (usually up to 7 days, answer by email to the account owner, expected by about 2026-12-10); afterwards set up the production track and promote 0.6.6
         or the next release, store listing and data safety stay as they are
 
 ## GitHub presentation

@@ -372,7 +372,9 @@ The form has three steps; answers are not shown on Google Play, each text field 
    - How did you decide the app is ready? – "No crashes or ANRs reported in Android vitals during the test, testers
      used all main features, and the last releases changed features rather than fixing problems." (Android vitals →
      *Crashes and ANRs*, last 28 days, checked 2026-11-24: no crashes, no ANRs, no problems listed; look again on the
-     day of the application – this sentence only holds if the list is still empty)
+     day of the application – this sentence only holds if the list is still empty; checked again 2026-12-03 without the
+     user-perceived filter: no crashes, no ANRs). On 2026-12-03 the changes answer read "Several updates during the test
+     (0.6.1 to 0.6.7)" instead of "Six updates … 0.6.6", since 0.6.7 went to the closed test on 2026-12-01.
 
 ## Data safety and the bookmark service (decided and submitted 2026-11-24)
 
