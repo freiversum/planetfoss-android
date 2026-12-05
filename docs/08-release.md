@@ -376,6 +376,11 @@ The form has three steps; answers are not shown on Google Play, each text field 
      user-perceived filter: no crashes, no ANRs). On 2026-12-03 the changes answer read "Several updates during the test
      (0.6.1 to 0.6.7)" instead of "Six updates … 0.6.6", since 0.6.7 went to the closed test on 2026-12-01.
 
+Production access was granted on 2026-12-05. The same day the production track got release 231 (0.6.7) from the bundle
+library (full rollout, release notes copied from the closed-test release 0.6.7) and 177 countries plus rest of world, the
+same list as the closed test; the only warning was the known one about missing native debug symbols. Sent for review
+2026-12-05 (Christoph: yes). Managed publishing is off, so production goes live when Google approves it.
+
 ## Data safety and the bookmark service (decided and submitted 2026-11-24)
 
 Google counts every transmission off the device as collection ("Erheben bedeutet, dass Daten vom Gerät eines Nutzers

@@ -193,8 +193,11 @@
   - [x] Dashboard → *Production* → *Apply for production access* (sent 2026-12-03, 22:34): three parts (closed test, app, production
         readiness); copy the answers from docs/08-release.md, "Production access" (each field at most 300 characters,
         difficulty "easy", about 500 installs in the first year)
-  - [ ] Google reviews the application (usually up to 7 days, answer by email to the account owner, expected by about 2026-12-10); afterwards set up the production track and promote 0.6.6
-        or the next release, store listing and data safety stay as they are
+  - [x] Google reviews the application (granted 2026-12-05 by email)
+  - [x] Production track set up and sent for review 2026-12-05: release 231 (0.6.7) from the library, full rollout,
+        release notes copied from the closed test, 177 countries + rest of world (as in the closed test); managed
+        publishing is off, so it goes live as soon as Google approves
+  - [ ] Check that Google approved production 0.6.7 and the app shows up publicly in the Play Store
 
 ## GitHub presentation
 
