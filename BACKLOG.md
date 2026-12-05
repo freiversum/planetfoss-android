@@ -197,7 +197,8 @@
   - [x] Production track set up and sent for review 2026-12-05: release 231 (0.6.7) from the library, full rollout,
         release notes copied from the closed test, 177 countries + rest of world (as in the closed test); managed
         publishing is off, so it goes live as soon as Google approves
-  - [ ] Check that Google approved production 0.6.7 and the app shows up publicly in the Play Store
+  - [x] Check that Google approved production 0.6.7 and the app shows up publicly in the Play Store (live 2026-12-05,
+        https://play.google.com/store/apps/details?id=net.planetfoss.app; planetfoss.net/app/ switched to "published")
 
 ## GitHub presentation
 
