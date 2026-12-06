@@ -1,0 +1,4 @@
+- Aktuell wie auf planetfoss.net 2.0: Titelseite oder Raster gleich großer Kacheln, wählbar unter Einstellungen → Darstellung
+- Zeitstrahl über das neue Symbol oben: alle Beiträge nach Uhrzeit, Supernovas und Kometen auf der Achse
+- Rubrikfarben und Beschriftungen wie auf der Website
+- Sprachknopf als Globus mit fester Breite

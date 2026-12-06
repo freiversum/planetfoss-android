@@ -1,0 +1,4 @@
+- Latest as on planetfoss.net 2.0: front page or a grid of equal tiles, chosen in Settings → Display
+- Timeline from the new icon at the top: all posts by time, supernovas and comets on the axis
+- Rubric colours and labels as on the website
+- Language button as a globe of fixed width
