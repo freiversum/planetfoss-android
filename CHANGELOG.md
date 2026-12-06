@@ -7,7 +7,8 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ### Added
 - Latest as on the website 2.0 (planetfoss.net `prototypes/planetfoss-2.0/KONZEPT.md`): a switch on top chooses
-  **Front page** (as before), **Grid** (every post as the large card with its image across, without the rails) or
+  **Front page** (as before), **Grid** (equal tiles in two columns, four on wide screens: image, rubric, title in three
+  lines, source and clock time – no teaser, no chips, no rails; long press for the menu) or
   **Timeline** (newest first on an axis, the clock time above each post, day heads, the line "read up to here"; a burning
   supernova and a comet each stand as one block at the time of their newest post – glowing axis for the supernova, dashed
   for the comet – and their posts do not repeat; the sponsor card after the eighth post). The choice is kept in the

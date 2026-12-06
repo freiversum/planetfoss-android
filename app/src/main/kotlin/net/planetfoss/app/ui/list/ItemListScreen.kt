@@ -67,6 +67,7 @@ import net.planetfoss.app.ui.theme.ContentMaxWidth
 import net.planetfoss.app.ui.theme.Space
 import net.planetfoss.app.ui.components.CenterMessage
 import net.planetfoss.app.ui.components.ErrorBanner
+import net.planetfoss.app.ui.components.GridCard
 import net.planetfoss.app.ui.components.ItemCard
 import net.planetfoss.app.ui.components.LocalItemActions
 import net.planetfoss.app.ui.components.OrbitRow
@@ -322,7 +323,7 @@ fun ItemListContent(
     /** Latest: supernovas of the week that no longer burn, as a chip row after the read line. */
     weekSky: List<net.planetfoss.core.api.Supernova> = emptyList(),
     onSky: () -> Unit = {},
-    /** Latest as grid (website 2.0): every post as the large card with its image across. */
+    /** Latest as grid (website 2.0 “Raster”): every post as an equal tile ([GridCard]), two columns on a phone. */
     allLarge: Boolean = false,
     /** Latest as timeline (website 2.0): these entries instead of the posts, in one column. */
     timeline: List<Latest.Entry>? = null,
@@ -340,7 +341,8 @@ fun ItemListContent(
             BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
                 val two = maxWidth >= net.planetfoss.app.ui.theme.TwoColumnsFrom
                 LazyVerticalStaggeredGrid(
-                    columns = StaggeredGridCells.Fixed(if (two && timeline == null) 2 else 1),
+                    // grid (website 2.0 “Raster”): tiles, two columns on a phone, four on wide screens
+                    columns = StaggeredGridCells.Fixed(if (allLarge) (if (two) 4 else 2) else if (two && timeline == null) 2 else 1),
                     state = listState,
                     contentPadding = PaddingValues(Space.l),
                     verticalItemSpacing = Space.m,
@@ -364,9 +366,14 @@ fun ItemListContent(
                     // then “Latest” in time order without those four
                     val frontIds = front?.takeIf { it.lead != null }?.let { f -> (listOfNotNull(f.lead) + f.side).map { it.id }.toSet() }.orEmpty()
                     if (front?.lead != null) {
-                        item(key = "front-lead", contentType = "lead") { ItemCard(front.lead!!, lead = true) }
-                        items(front.side, key = { "front-" + it.id }, contentType = { if (allLarge) "lead" else "item" }) { ItemCard(it, lead = allLarge) }
-                        item(key = "latest-h", contentType = "heading", span = StaggeredGridItemSpan.FullLine) { LatestHeading() }
+                        if (allLarge) {
+                            // the grid: the front page's four first, as tiles like every other post, no heading in between
+                            items(listOf(front.lead!!) + front.side, key = { "front-" + it.id }, contentType = { "tile" }) { GridCard(it) }
+                        } else {
+                            item(key = "front-lead", contentType = "lead") { ItemCard(front.lead!!, lead = true) }
+                            items(front.side, key = { "front-" + it.id }, contentType = { "item" }) { ItemCard(it) }
+                            item(key = "latest-h", contentType = "heading", span = StaggeredGridItemSpan.FullLine) { LatestHeading() }
+                        }
                     }
                     val shown = if (frontIds.isEmpty()) state.items else state.items.filter { it.id !in frontIds }
                     // only a first post with an image becomes the lead card (not below a front page, which has its own)
@@ -404,8 +411,9 @@ fun ItemListContent(
                     var from = 0
                     (extras.keys + shown.size).forEach { until ->
                         // animateItem: a post that is unsaved or arrives on refresh slides instead of jumping
-                        items(shown.subList(from, until), key = { it.id }, contentType = { if (allLarge || it.id == lead) "lead" else "item" }) { item ->
-                            ItemCard(item, modifier = Modifier.animateItem(), lead = allLarge || item.id == lead)
+                        items(shown.subList(from, until), key = { it.id }, contentType = { if (allLarge) "tile" else if (it.id == lead) "lead" else "item" }) { item ->
+                            if (allLarge) GridCard(item, modifier = Modifier.animateItem())
+                            else ItemCard(item, modifier = Modifier.animateItem(), lead = item.id == lead)
                         }
                         val key = extras[until]
                         when {
@@ -428,7 +436,10 @@ fun ItemListContent(
                             key == "logbook" -> logbookMark?.let { t ->
                                 item(key = "logbook-mark", contentType = "mark", span = StaggeredGridItemSpan.FullLine) { LogbookMarker(t) { onLogbook(t.day) } }
                             }
-                            key == "ad" -> ad?.let { a -> item(key = "ad-${a.id}", contentType = "ad") { AdCard(a, onSeen = onAdSeen) } }
+                            key == "ad" -> ad?.let { a ->
+                                // in the grid the sponsor card spans the row: a tile would squeeze its text
+                                item(key = "ad-${a.id}", contentType = "ad", span = if (allLarge) StaggeredGridItemSpan.FullLine else null) { AdCard(a, onSeen = onAdSeen) }
+                            }
                             key == "stars" -> item(key = "starred", contentType = "starred", span = StaggeredGridItemSpan.FullLine) {
                                 StarredBlock(starred, onAll = onAllStarred)
                             }

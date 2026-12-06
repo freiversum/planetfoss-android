@@ -3,6 +3,7 @@
 
 package net.planetfoss.app.ui.components
 
+import androidx.compose.foundation.combinedClickable
 import android.graphics.Bitmap
 import android.text.format.DateUtils
 import androidx.compose.foundation.background
@@ -270,6 +271,68 @@ fun ItemCard(item: Item, modifier: Modifier = Modifier, lead: Boolean = false) {
                 }
             }
             ItemMenu(item, actions, menu)
+        }
+    }
+}
+
+/** Short time for the grid tiles: “11:37” today (Berlin), “5.12.” before. */
+private fun shortTime(at: java.time.Instant): String {
+    val zone = java.time.ZoneId.of("Europe/Berlin")
+    val t = at.atZone(zone)
+    return if (t.toLocalDate() == java.time.LocalDate.now(zone)) t.format(java.time.format.DateTimeFormatter.ofPattern("HH:mm"))
+    else t.format(java.time.format.DateTimeFormatter.ofPattern("d.M."))
+}
+
+/**
+ * A tile of Latest as grid (website 2.0 “Raster”): two columns on a phone, all tiles the same height – the image (or the
+ * source's motif) 16:9, the rubric in its colour, the title in exactly three lines, source and time. No teaser, no chips:
+ * the grid is for scanning, the front page for reading. Long press opens the menu (share, copy, more from the source).
+ */
+@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
+@Composable
+fun GridCard(item: Item, modifier: Modifier = Modifier) {
+    val actions = LocalItemActions.current
+    val menu = remember { mutableStateOf(false) }
+    val img = item.image
+    val rubric = item.categories.firstOrNull()
+    Card(
+        modifier = modifier.fillMaxWidth().clip(Radius.card).openBeside("article:" + item.url)
+            .combinedClickable(onClick = { actions.openItem(item) }, onLongClick = { menu.value = true }),
+        shape = Radius.card,
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+    ) {
+        Box(contentAlignment = Alignment.Center) {
+            if (img != null) {
+                AsyncImage(
+                    model = img.small, contentDescription = null,
+                    contentScale = if (img.fit) ContentScale.Fit else ContentScale.Crop,
+                    modifier = Modifier.fillMaxWidth().aspectRatio(16f / 9f).background(MaterialTheme.colorScheme.surfaceContainerHighest),
+                )
+            } else {
+                SourceMotif(item, Modifier.fillMaxWidth().aspectRatio(16f / 9f), compact = true)
+            }
+            if (item.isVideo) PlayMark(32.dp)
+            if (net.planetfoss.app.data.SeenRepository.isNew(item.publishedAt.toEpochMilli(), LocalNewSince.current)) {
+                NewMark(Modifier.align(Alignment.TopStart).padding(Space.s))
+            }
+        }
+        Column(Modifier.padding(start = Space.m, end = Space.m, top = Space.s, bottom = Space.s), verticalArrangement = Arrangement.spacedBy(Space.xs)) {
+            Text(
+                rubric?.name ?: item.topic?.label ?: "",
+                style = MaterialTheme.typography.labelMedium,
+                color = rubric?.let { net.planetfoss.app.ui.theme.rubricColor(it.slug) } ?: MaterialTheme.colorScheme.primary,
+                maxLines = 1, overflow = TextOverflow.Ellipsis,
+            )
+            Text(item.title, style = MaterialTheme.typography.titleSmall, maxLines = 3, minLines = 3, overflow = TextOverflow.Ellipsis)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                // half a phone is too narrow for “vor 1 Stunde” and a name: the clock time today, the date before
+                Row(Modifier.weight(1f)) {
+                    Text(item.source.name, style = MetaStyle, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
+                    Text(" · " + shortTime(item.publishedAt), style = MetaStyle, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, softWrap = false)
+                }
+                Box(Modifier.size(0.dp)) { ItemMenu(item, actions, menu) }
+            }
         }
     }
 }
