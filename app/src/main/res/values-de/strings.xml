@@ -642,6 +642,10 @@
     <string name="whatsnew_new">Neu</string>
     <string name="whatsnew_better">Besser</string>
     <string name="whatsnew_fixed">Behoben</string>
+    <string name="whatsnew_070_title">Titelseite, Raster oder Zeitstrahl</string>
+    <string name="whatsnew_070_1">Aktuell wie auf planetfoss.net 2.0: Titelseite oder ein Raster gleich großer Kacheln wählst du in den Einstellungen unter Darstellung.</string>
+    <string name="whatsnew_070_2">Das neue Symbol oben in Aktuell schaltet auf den Zeitstrahl: alle Beiträge nach Uhrzeit, Supernovas und Kometen stehen auf der Achse.</string>
+    <string name="whatsnew_070_3">Rubrikfarben und Beschriftungen wie auf der Website; der Sprachknopf behält seine Breite.</string>
     <string name="whatsnew_067_title">Rubriken folgen</string>
     <string name="whatsnew_067_1">Folge einer ganzen Rubrik, etwa Security: Die Glocke auf der Rubrikseite holt sie ins Radar, dort zeigt sie ihre neuesten Schlagzeilen.</string>
     <string name="whatsnew_067_2">Meldungen für eine Rubrik sind zuerst aus; wähle nur Wichtiges (drei Quellen oder eine Supernova) oder jeden neuen Beitrag.</string>

@@ -5,6 +5,8 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-06
+
 ### Added
 - Latest as on the website 2.0 (planetfoss.net `prototypes/planetfoss-2.0/KONZEPT.md`): Settings → Display chooses
   **Front page** (as before) or **Grid** (equal tiles in two columns, four on wide screens: image, rubric, title in three
@@ -12,7 +14,7 @@ versions follow [Semantic Versioning](https://semver.org/).
   an icon in Latest's top bar switches the **Timeline** on and off (newest first on an axis, the clock time above each post, day heads, the line "read up to here"; a burning
   supernova and a comet each stand as one block at the time of their newest post – glowing axis for the supernova, dashed
   for the comet – and their posts do not repeat; the sponsor card after the eighth post). Both are kept, like the website keeps them in the
-  browser; once, a tooltip below the icon explains it. Mockup with the rejected variants (side sheet, chip, floating
+  browser; once, a coach mark below the icon explains it. Mockup with the rejected variants (side sheet, chip, floating
   button) in `docs/latest-view-switch-mockup.html`. Rules in `Latest.timeline`, tested in `LatestTest`.
 - Coach marks (`CoachMark`, `Hints`, concept in `docs/hints-and-header-mockup.html`): a violet bubble with a light
   hairline, a shadow and a ring around the element it points at, so it stands out from light cards, dark supernova

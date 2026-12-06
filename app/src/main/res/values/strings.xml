@@ -650,6 +650,10 @@
     <string name="whatsnew_new">New</string>
     <string name="whatsnew_better">Better</string>
     <string name="whatsnew_fixed">Fixed</string>
+    <string name="whatsnew_070_title">Front page, grid or timeline</string>
+    <string name="whatsnew_070_1">Latest as on planetfoss.net 2.0: choose front page or a grid of equal tiles in the settings under Display.</string>
+    <string name="whatsnew_070_2">The new icon at the top of Latest switches to the timeline: all posts by time, with supernovas and comets on the axis.</string>
+    <string name="whatsnew_070_3">Rubric colours and labels as on the website; the language button keeps its width.</string>
     <string name="whatsnew_067_title">Follow rubrics</string>
     <string name="whatsnew_067_1">Follow a whole rubric, such as Security: the bell on a rubric page puts it into Radar, where it shows its newest headlines.</string>
     <string name="whatsnew_067_2">Notifications for a rubric are off at first; choose only important posts (three sources or a supernova) or every new post.</string>
