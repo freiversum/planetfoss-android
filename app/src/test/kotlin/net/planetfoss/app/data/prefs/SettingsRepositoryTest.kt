@@ -8,6 +8,8 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
+import androidx.datastore.preferences.core.edit
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -48,5 +50,33 @@ class SettingsRepositoryTest {
         assertTrue(repo.settings.first().followNotify)
         repo.setFollowNotify(false)
         assertFalse(repo.settings.first().followNotify)
+    }
+
+    @Test
+    fun timelineIsSwitchedApartFromTheLayout() = runTest {
+        val scope = TestScope(UnconfinedTestDispatcher())
+        val repo = SettingsRepository(PreferenceDataStoreFactory.create(scope = scope) { tmp.newFile("h.preferences_pb") })
+        assertEquals(HomeView.FRONT, repo.settings.first().homeView)
+        assertFalse(repo.settings.first().timelineHintSeen)
+        repo.setHomeLayout(HomeView.GRID)
+        assertEquals(HomeView.GRID, repo.settings.first().homeView)
+        // the icon in Latest: timeline on, the layout from the settings stays for the way back
+        repo.setHomeTimeline(true)
+        val on = repo.settings.first()
+        assertEquals(HomeView.TIMELINE, on.homeView)
+        assertEquals(HomeView.GRID, on.homeLayout)
+        assertTrue(on.timelineHintSeen)
+        repo.setHomeTimeline(false)
+        assertEquals(HomeView.GRID, repo.settings.first().homeView)
+    }
+
+    @Test
+    fun oldTimelineValueBecomesTheSwitch() = runTest {
+        val scope = TestScope(UnconfinedTestDispatcher())
+        val store = PreferenceDataStoreFactory.create(scope = scope) { tmp.newFile("o.preferences_pb") }
+        store.edit { it[androidx.datastore.preferences.core.stringPreferencesKey("home_view")] = "TIMELINE" }
+        val s = SettingsRepository(store).settings.first()
+        assertEquals(HomeView.TIMELINE, s.homeView)
+        assertEquals(HomeView.FRONT, s.homeLayout)
     }
 }

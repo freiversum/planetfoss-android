@@ -14,6 +14,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.RadioButton
+import androidx.compose.material3.RichTooltip
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
@@ -23,6 +24,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import kotlinx.coroutines.launch
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.height
 import androidx.compose.ui.res.painterResource
@@ -93,6 +95,12 @@ fun TabTopBar(
     brand: Boolean = false,
     /** A former tab page now pushed from Discover (sky, rubrics): back arrow instead of nothing. */
     onBack: (() -> Unit)? = null,
+    /** Latest: the timeline switch (website 2.0) – null without the icon, otherwise whether the timeline is on. */
+    timeline: Boolean? = null,
+    onTimeline: (Boolean) -> Unit = {},
+    /** Shows the one-time hint on the timeline icon; [onTimelineHintClosed] when it goes away. */
+    timelineHint: Boolean = false,
+    onTimelineHintClosed: () -> Unit = {},
 ) {
     val planet = LocalPlanetColors.current
     // brand: the website's header – night sky with a few stars, light wordmark, in light and dark mode alike
@@ -133,6 +141,7 @@ fun TabTopBar(
             }
         },
         actions = {
+            if (timeline != null) TimelineButton(timeline, brand, onTimeline, timelineHint, onTimelineHintClosed)
             if (onSearch != null) IconButton(onClick = onSearch) { Icon(Icons.Filled.Search, stringResource(R.string.search)) }
             var open by rememberSaveable { mutableStateOf(false) }
             val chooser = stringResource(R.string.lang_choose)
@@ -158,4 +167,53 @@ fun TabTopBar(
             IconButton(onClick = onSettings) { Icon(Icons.Filled.Settings, stringResource(R.string.settings)) }
         },
     )
+}
+
+/**
+ * The timeline switch of Latest (docs/latest-view-switch-mockup.html, variant A): an icon toggle in the top bar, filled
+ * while the timeline is on. A tap switches between the timeline and the layout from the settings (front page or grid).
+ * Once, after the update, a tooltip below it explains it.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun TimelineButton(on: Boolean, brand: Boolean, onChange: (Boolean) -> Unit, hint: Boolean, onHintClosed: () -> Unit) {
+    val tip = androidx.compose.material3.rememberTooltipState(isPersistent = true)
+    androidx.compose.runtime.LaunchedEffect(hint) { if (hint) { kotlinx.coroutines.delay(600); tip.show() } }
+    // the tooltip went away (tap outside, “OK”, the icon itself): it is not shown again
+    var shown by rememberSaveable { mutableStateOf(false) }
+    androidx.compose.runtime.LaunchedEffect(tip.isVisible) {
+        if (tip.isVisible) shown = true else if (shown && hint) onHintClosed()
+    }
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    val label = stringResource(R.string.view_timeline)
+    androidx.compose.material3.TooltipBox(
+        positionProvider = androidx.compose.material3.TooltipDefaults.rememberTooltipPositionProvider(androidx.compose.material3.TooltipAnchorPosition.Below),
+        tooltip = {
+            RichTooltip(
+                title = { Text(stringResource(R.string.timeline_hint_title)) },
+                action = { TextButton(onClick = { scope.launch { tip.dismiss() } }) { Text(stringResource(R.string.timeline_hint_ok)) } },
+            ) { Text(stringResource(R.string.timeline_hint_text)) }
+        },
+        state = tip,
+        // the hint is opened by the app only, not by a long press on the icon
+        enableUserInput = false,
+    ) {
+        androidx.compose.material3.FilledTonalIconToggleButton(
+            checked = on,
+            onCheckedChange = { onChange(it); if (tip.isVisible) tip.dismiss() },
+            colors = if (brand) {
+                androidx.compose.material3.IconButtonDefaults.filledTonalIconToggleButtonColors(
+                    containerColor = Color.Transparent,
+                    contentColor = Color(0xFFC9CEE3),
+                    checkedContainerColor = Color(0xFF2A2363),
+                    checkedContentColor = Color(0xFFE6E0FF),
+                )
+            } else {
+                androidx.compose.material3.IconButtonDefaults.filledTonalIconToggleButtonColors()
+            },
+            modifier = Modifier.semantics { contentDescription = label },
+        ) {
+            Icon(painterResource(R.drawable.ic_timeline), contentDescription = null)
+        }
+    }
 }

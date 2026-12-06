@@ -14,9 +14,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -34,7 +31,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import net.planetfoss.app.R
-import net.planetfoss.app.data.prefs.HomeView
 import net.planetfoss.app.ui.components.CometCard
 import net.planetfoss.app.ui.components.ItemCard
 import net.planetfoss.app.ui.components.LocalItemActions
@@ -47,25 +43,6 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
-
-/**
- * Latest as on the website 2.0 (prototypes/planetfoss-2.0/KONZEPT.md): front page, grid of equal cards, or timeline.
- * Kept in the settings ([HomeView]); one tap switches.
- */
-@Composable
-internal fun HomeViewSwitch(view: HomeView, onView: (HomeView) -> Unit, modifier: Modifier = Modifier) {
-    val labels = listOf(HomeView.FRONT to R.string.view_front, HomeView.GRID to R.string.view_grid, HomeView.TIMELINE to R.string.view_timeline)
-    SingleChoiceSegmentedButtonRow(modifier.fillMaxWidth()) {
-        labels.forEachIndexed { i, (v, label) ->
-            SegmentedButton(
-                selected = view == v,
-                onClick = { onView(v) },
-                shape = SegmentedButtonDefaults.itemShape(i, labels.size),
-                icon = {},
-            ) { Text(stringResource(label), maxLines = 1) }
-        }
-    }
-}
 
 private val AxisWidth = 20.dp
 private val AxisX = 10.dp

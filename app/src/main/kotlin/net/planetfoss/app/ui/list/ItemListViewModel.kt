@@ -24,6 +24,7 @@ import kotlinx.coroutines.launch
 import net.planetfoss.app.data.FeedRepository
 import net.planetfoss.app.data.FollowRepository
 import net.planetfoss.app.data.prefs.SettingsRepository
+import net.planetfoss.app.data.prefs.homeView
 import net.planetfoss.app.ui.components.ListState
 import net.planetfoss.app.ui.components.UiError
 import net.planetfoss.core.api.ContentLang
@@ -193,12 +194,24 @@ class ItemListViewModel @Inject constructor(
         viewModelScope.launch { settings.closeIntro() }
     }
 
-    /** Latest: front page, grid or timeline (website 2.0), kept in the settings like the website keeps it in the browser. */
+    /**
+     * Latest: front page or grid (the settings), or the timeline (the icon in the top bar), website 2.0;
+     * kept in the settings like the website keeps it in the browser.
+     */
     val homeView: StateFlow<net.planetfoss.app.data.prefs.HomeView> = settings.settings.map { it.homeView }
         .stateIn(viewModelScope, SharingStarted.Eagerly, net.planetfoss.app.data.prefs.HomeView.FRONT)
 
-    fun setHomeView(view: net.planetfoss.app.data.prefs.HomeView) {
-        viewModelScope.launch { settings.setHomeView(view) }
+    fun setTimeline(on: Boolean) {
+        viewModelScope.launch { settings.setHomeTimeline(on) }
+    }
+
+    /** The one-time hint on the timeline icon: after the first-start assistant and the intro hint, never beside them. */
+    val timelineHint: StateFlow<Boolean> = settings.settings
+        .map { target == ListTarget.Home && it.loaded && it.setupDone && it.introClosed && !it.timelineHintSeen }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, false)
+
+    fun closeTimelineHint() {
+        viewModelScope.launch { settings.setTimelineHintSeen() }
     }
     private var job: Job? = null
 

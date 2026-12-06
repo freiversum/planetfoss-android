@@ -40,8 +40,12 @@ data class Settings(
     val articlesBeside: Boolean = true,
     /** Comets (rising topics) between the supernovas of the Supernovas tab. */
     val showComets: Boolean = true,
-    /** How Latest shows its posts (website 2.0): front page, grid of equal cards or timeline. */
-    val homeView: HomeView = HomeView.FRONT,
+    /** How Latest shows its posts (website 2.0), chosen in the settings: front page or grid of equal cards. */
+    val homeLayout: HomeView = HomeView.FRONT,
+    /** The timeline instead of [homeLayout]: switched by the icon in Latest's top bar, kept across restarts. */
+    val homeTimeline: Boolean = false,
+    /** The one-time hint on the timeline icon was shown and closed (or the icon was used). */
+    val timelineHintSeen: Boolean = false,
     /**
      * Opt-in: report opened articles and seen sponsor cards to planetfoss.net for the sources' reach
      * (anonymous daily totals). Off by default – without it the app reports nothing about what you read.
@@ -101,8 +105,14 @@ data class Hidden(val kind: String, val slug: String, val name: String) {
 /** The app's design: follow the system, or always light or dark (the website's toggle). */
 enum class ThemeMode { SYSTEM, LIGHT, DARK }
 
-/** Latest as on the website 2.0 (Titelseite · Raster · Zeitstrahl): front page, a grid of equal cards, or the timeline. */
+/**
+ * Latest as on the website 2.0 (Titelseite · Raster · Zeitstrahl): front page, a grid of equal cards, or the timeline.
+ * Stored are the layout (FRONT or GRID, settings) and the timeline switch (top bar) apart; see [Settings.homeView].
+ */
 enum class HomeView { FRONT, GRID, TIMELINE }
+
+/** What Latest shows now: the timeline while it is switched on, otherwise the layout from the settings. */
+val Settings.homeView: HomeView get() = if (homeTimeline) HomeView.TIMELINE else homeLayout
 
 /** Where articles open: the app's own WebView, a Custom Tab of the default browser, or an app the user picks. */
 enum class BrowserMode { INTERNAL, CUSTOM_TAB, CHOOSER }
@@ -122,7 +132,10 @@ class SettingsRepository @Inject constructor(private val store: DataStore<Prefer
                 browserJavaScript = it[BROWSER_JS] ?: true,
                 articlesBeside = it[ARTICLES_BESIDE] ?: true,
                 showComets = it[SHOW_COMETS] ?: true,
-                homeView = HomeView.entries.firstOrNull { v -> v.name == it[HOME_VIEW] } ?: HomeView.FRONT,
+                homeLayout = if (it[HOME_VIEW] == HomeView.GRID.name) HomeView.GRID else HomeView.FRONT,
+                // until 6.12.2026 the timeline was a third value of HOME_VIEW (development builds only)
+                homeTimeline = it[HOME_TIMELINE] ?: (it[HOME_VIEW] == HomeView.TIMELINE.name),
+                timelineHintSeen = it[TIMELINE_HINT] ?: false,
                 countReach = it[COUNT_REACH] ?: false,
                 theme = ThemeMode.entries.firstOrNull { m -> m.name == it[THEME] } ?: ThemeMode.SYSTEM,
                 introClosed = it[INTRO_CLOSED] ?: false,
@@ -185,8 +198,21 @@ class SettingsRepository @Inject constructor(private val store: DataStore<Prefer
         store.edit { it[COUNT_REACH] = on }
     }
 
-    suspend fun setHomeView(view: HomeView) {
-        store.edit { it[HOME_VIEW] = view.name }
+    /** Front page or grid (the settings); the timeline is switched apart with [setHomeTimeline]. */
+    suspend fun setHomeLayout(layout: HomeView) {
+        require(layout != HomeView.TIMELINE)
+        store.edit { it[HOME_VIEW] = layout.name }
+    }
+
+    suspend fun setHomeTimeline(on: Boolean) {
+        store.edit {
+            it[HOME_TIMELINE] = on
+            it[TIMELINE_HINT] = true
+        }
+    }
+
+    suspend fun setTimelineHintSeen() {
+        store.edit { it[TIMELINE_HINT] = true }
     }
 
     suspend fun setShowComets(on: Boolean) {
@@ -238,6 +264,8 @@ class SettingsRepository @Inject constructor(private val store: DataStore<Prefer
     private companion object {
         val CONTENT_LANG = stringPreferencesKey("content_lang")
         val HOME_VIEW = stringPreferencesKey("home_view")
+        val HOME_TIMELINE = booleanPreferencesKey("home_timeline")
+        val TIMELINE_HINT = booleanPreferencesKey("timeline_hint")
         val NOVA_NOTIFY = booleanPreferencesKey("nova_notify")
         val NOVA_INTERVAL = intPreferencesKey("nova_interval")
         val NOVA_BASELINE = booleanPreferencesKey("nova_baseline")

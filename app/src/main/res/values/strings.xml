@@ -699,4 +699,9 @@
     <string name="tl_today">Today</string>
     <string name="tl_yesterday">Yesterday</string>
     <string name="tl_ignited">ignited %1$s</string>
+    <string name="timeline_hint_title">New: timeline</string>
+    <string name="timeline_hint_text">All posts by time, with supernovas and comets. Front page or grid: choose in the settings under Display.</string>
+    <string name="timeline_hint_ok">Got it</string>
+    <string name="home_layout_title">Latest</string>
+    <string name="home_layout_hint">Switch the timeline on and off with the icon at the top of Latest.</string>
 </resources>

@@ -165,6 +165,11 @@ class SettingsViewModel @Inject constructor(
         viewModelScope.launch { repo.setMarkNew(on) }
     }
 
+    /** Front page or grid for Latest; the timeline is switched in Latest itself. */
+    fun setHomeLayout(layout: net.planetfoss.app.data.prefs.HomeView) {
+        viewModelScope.launch { repo.setHomeLayout(layout) }
+    }
+
     fun setShowComets(on: Boolean) {
         viewModelScope.launch { repo.setShowComets(on) }
     }
@@ -419,6 +424,7 @@ fun SettingsScreen(onBack: () -> Unit, onHelp: () -> Unit = {}, onSetup: () -> U
 
                             if (shows(SettingsPage.DISPLAY)) {
                                 Section(stringResource(R.string.settings_display), first = wide)
+                                HomeLayoutPicker(settings.homeLayout, vm::setHomeLayout)
                                 ChoiceItem(
                                     stringResource(R.string.theme_title),
                                     listOf(

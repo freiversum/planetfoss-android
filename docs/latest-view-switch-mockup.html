@@ -1,0 +1,328 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PlanetFOSS: Ansicht in Aktuell umschalten</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600&display=swap">
+<style>
+/* Konzepttext oben, darunter Handys in dp-Größe (360 × 740), helle und dunkle Fassung nach System */
+:root{
+  --bg:#F5F6FB; --fg:#141A3A; --muted:#586079; --line:#DCE0EE; --card:#FFFFFF;
+  --accent:#4527D9; --accent-soft:#E6E0FF; --warn:#C2401F;
+  --t-bg:#F5F6FB; --t-surface:#FFFFFF; --t-cont:#EDEFF7; --t-line:#DCE0EE; --t-sel:#E6E0FF;
+  --t-fg:#141A3A; --t-muted:#586079; --t-frame:#0B1026; --night:#0B1026;
+  --nova:#FFC94D; --comet:#FF8A4A;
+  --r-desk:#5A45E6; --r-srv:#0B7A6E; --r-game:#C2401F; --r-tool:#8A5A00; --r-web:#2F6FD6;
+  --f-display:"Space Grotesk",system-ui,sans-serif; --f-body:"Inter",system-ui,sans-serif; --f-mono:"JetBrains Mono",ui-monospace,monospace;
+}
+@media (prefers-color-scheme: dark){:root{
+  --bg:#070A1A; --fg:#F5F6FB; --muted:#8F97B5; --line:#232B55; --card:#0B1026;
+  --accent:#B3A4FF; --accent-soft:#2A2363; --warn:#FF8A6E;
+  --t-bg:#0B1026; --t-surface:#141A3A; --t-cont:#1C2449; --t-line:#232B55; --t-sel:#2A2363;
+  --t-fg:#F5F6FB; --t-muted:#8F97B5; --t-frame:#000;
+  --r-desk:#9C8CFF; --r-srv:#2DD4BF; --r-game:#FF8A6E; --r-tool:#E0B040; --r-web:#7FB0FF;
+  color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.55 var(--f-body);padding:32px 16px 72px}
+.wrap{max-width:1180px;margin:0 auto;display:flex;flex-direction:column;gap:56px}
+h1,h2,h3{font-family:var(--f-display);font-weight:600;text-wrap:balance;margin:0;line-height:1.15}
+h1{font-size:clamp(28px,4vw,38px)} h2{font-size:24px} h3{font-size:17px}
+p{margin:0;max-width:72ch}
+.kick{font:500 13px/1 var(--f-mono);color:var(--accent)}
+header,section{display:flex;flex-direction:column;gap:16px}
+.lede{font-size:17px;color:var(--muted)}
+.row{display:flex;flex-wrap:wrap;gap:32px;align-items:flex-start}
+.fig{display:flex;flex-direction:column;gap:12px;width:360px}
+.fig figcaption{font-size:14px;color:var(--muted)}
+.fig figcaption b{color:var(--fg);font-weight:600}
+.facts{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:14px;margin:0}
+.facts dt{font-family:var(--f-mono);color:var(--muted)} .facts dd{margin:0}
+.verdict{border:1px solid var(--line);border-radius:16px;padding:20px 24px;background:var(--card);display:flex;flex-direction:column;gap:10px}
+.verdict.rec{border-color:var(--accent)}
+.tag{align-self:flex-start;display:inline-block;font:500 12px/1 var(--f-mono);padding:4px 8px;border-radius:6px;background:var(--accent-soft);color:var(--accent)}
+ul{margin:0;padding-left:20px} li{margin:2px 0}
+
+/* ===== Handy ===== */
+.phone{width:360px;height:740px;border-radius:36px;background:var(--t-frame);padding:10px;box-shadow:0 8px 24px rgba(11,16,38,.18)}
+.screen{position:relative;width:100%;height:100%;border-radius:28px;overflow:hidden;background:var(--t-bg);color:var(--t-fg);display:flex;flex-direction:column;font-size:14px;line-height:1.4}
+.status{height:28px;display:flex;align-items:center;justify-content:space-between;padding:0 20px;font:500 12px var(--f-body);color:#F5F6FB;background:var(--night)}
+.status.plain{background:var(--t-surface);color:var(--t-fg)}
+.topbar{height:56px;display:flex;align-items:center;gap:2px;padding:0 4px 0 16px;color:#C9CEE3;position:relative;
+  background:radial-gradient(circle at 12% 30%,rgba(255,255,255,.5) 0 1px,transparent 1.5px),var(--night)}
+.topbar::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(circle at 63% 22%,rgba(255,255,255,.45) 0 1px,transparent 1.5px),radial-gradient(circle at 81% 78%,rgba(255,255,255,.4) 0 1px,transparent 1.5px),radial-gradient(circle at 40% 70%,rgba(255,255,255,.35) 0 1px,transparent 1.5px)}
+.word{font:600 20px var(--f-display);color:#F5F6FB;flex:1;letter-spacing:-.2px}
+.word i{font-style:normal;color:#B3A4FF}
+.ib{width:40px;height:40px;border-radius:20px;display:grid;place-items:center;position:relative;z-index:1}
+.ib svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.ib.on{background:#2A2363;color:#E6E0FF}
+.ib.ring{outline:2px solid #FFC94D;outline-offset:-2px}
+.lang{font:600 14px var(--f-body);color:#B3A4FF;padding:0 10px;z-index:1}
+.plainbar{height:56px;display:flex;align-items:center;gap:12px;padding:0 16px;background:var(--t-surface);font:500 18px var(--f-body)}
+.plainbar svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8}
+.body{flex:1;overflow:hidden;padding:12px 12px 0;display:flex;flex-direction:column;gap:10px;position:relative}
+.nav{height:64px;display:grid;grid-template-columns:repeat(4,1fr);background:var(--t-surface);border-top:1px solid var(--t-line)}
+.nav div{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;color:var(--t-muted)}
+.nav span{width:52px;height:26px;border-radius:13px;display:grid;place-items:center}
+.nav svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.8}
+.nav .on{color:var(--t-fg);font-weight:600} .nav .on span{background:var(--t-sel)}
+
+/* Bausteine */
+.seg{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--t-muted);border-radius:20px;height:40px;overflow:hidden;flex:none}
+.seg div{display:grid;place-items:center;font-weight:500;font-size:13px;border-left:1px solid var(--t-muted)}
+.seg div:first-child{border-left:0} .seg .on{background:var(--t-sel)}
+.lead{background:var(--t-surface);border-radius:16px;overflow:hidden;flex:none}
+.img{aspect-ratio:16/9;background:linear-gradient(135deg,var(--c,#5A45E6),color-mix(in srgb,var(--c,#5A45E6) 45%,#0B1026))}
+.lead .in{padding:12px 14px 14px;display:flex;flex-direction:column;gap:6px}
+.rub{font:600 12px var(--f-body);color:var(--c)}
+.rub::before{content:"";display:inline-block;width:8px;height:8px;border-radius:2px;background:var(--c);margin-right:6px}
+.t1{font:600 18px/1.25 var(--f-display)} .t2{font-weight:600;font-size:14px;line-height:1.3}
+.teaser{color:var(--t-muted);font-size:13px}
+.meta{font:400 12px var(--f-mono);color:var(--t-muted)}
+.crow{display:flex;gap:10px;padding:10px 12px;background:var(--t-surface);border-radius:14px;flex:none}
+.crow .tx{flex:1;display:flex;flex-direction:column;gap:4px}
+.crow .th{width:72px;height:54px;border-radius:8px;flex:none;background:linear-gradient(135deg,var(--c),color-mix(in srgb,var(--c) 45%,#0B1026))}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tile{background:var(--t-surface);border-radius:12px;overflow:hidden;display:flex;flex-direction:column}
+.tile .in{padding:8px 10px 10px;display:flex;flex-direction:column;gap:4px}
+.tile .t2{font-size:13px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;min-height:3.9em}
+.tl{display:flex;flex-direction:column}
+.tl .day{font:600 20px var(--f-display);padding:4px 0 8px 28px}
+.ax{display:grid;grid-template-columns:20px 1fr;gap:8px;position:relative;padding-bottom:12px}
+.ax::before{content:"";position:absolute;left:9px;top:0;bottom:0;width:2px;background:color-mix(in srgb,var(--t-muted) 45%,transparent)}
+.ax .dot{width:11px;height:11px;border-radius:50%;border:2px solid var(--t-muted);background:var(--t-bg);margin:6px auto 0;position:relative}
+.ax.nova::before{width:5px;left:7.5px;background:linear-gradient(var(--nova),var(--comet),transparent)}
+.ax.nova .dot{width:16px;height:16px;border:0;background:var(--nova);margin-top:3px}
+.ax .c{display:flex;flex-direction:column;gap:4px}
+.ax .time{font:600 13px var(--f-mono)}
+.ax .time small{font-weight:400;color:var(--t-muted);margin-left:8px}
+.ax .crow{padding:10px}
+.novacard{background:linear-gradient(160deg,#1B1748,#0B1026);color:#F5F6FB;border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:4px}
+.novacard .meta{color:#9AA2C2}
+.hint{position:absolute;z-index:5;background:#141A3A;color:#F5F6FB;font-size:12.5px;line-height:1.35;padding:10px 12px;border-radius:10px;box-shadow:0 6px 18px rgba(0,0,0,.3);max-width:220px}
+.hint b{font-weight:600}
+.hint::before{content:"";position:absolute;top:-6px;right:var(--ar,24px);border:6px solid transparent;border-top:0;border-bottom-color:#141A3A}
+.chipline{display:flex;align-items:center;justify-content:space-between;flex:none;padding:2px 2px 0}
+.chipline h4{margin:0;font:600 16px var(--f-display)}
+.chip{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border-radius:8px;border:1px solid var(--t-line);background:var(--t-surface);font-weight:500;font-size:13px}
+.chip svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.8}
+.fab{position:absolute;right:16px;bottom:16px;z-index:4;height:48px;min-width:48px;border-radius:16px;background:var(--t-sel);color:var(--t-fg);display:flex;align-items:center;gap:8px;padding:0 14px;box-shadow:0 4px 12px rgba(11,16,38,.22);font-weight:600;font-size:14px}
+.fab svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8}
+.handle{position:absolute;right:0;top:44%;z-index:4;width:20px;height:72px;border-radius:12px 0 0 12px;background:var(--t-sel);display:grid;place-items:center;box-shadow:-2px 2px 8px rgba(11,16,38,.18)}
+.handle svg{width:14px;height:14px;stroke:var(--t-fg);fill:none;stroke-width:2}
+.scrim{position:absolute;inset:0;background:rgba(7,10,26,.45);z-index:6}
+.sheet{position:absolute;top:0;right:0;bottom:0;width:250px;background:var(--t-surface);z-index:7;border-radius:20px 0 0 20px;padding:20px 16px;display:flex;flex-direction:column;gap:12px}
+.sheet h5{margin:0;font:600 13px var(--f-body);color:var(--t-muted)}
+.opt{display:flex;align-items:center;gap:10px;height:44px;padding:0 12px;border-radius:22px;font-weight:500}
+.opt.on{background:var(--t-sel)}
+.opt i{width:18px;height:18px;border-radius:50%;border:2px solid var(--t-muted);flex:none}
+.opt.on i{border:5px solid var(--accent)}
+.hours{display:flex;flex-direction:column;gap:2px;font:400 12px var(--f-mono)}
+.hours div{display:grid;grid-template-columns:60px 1fr 12px;white-space:nowrap;align-items:center;gap:8px;height:24px;padding:0 6px;border-radius:6px}
+.hours .bar{height:6px;border-radius:3px;background:color-mix(in srgb,var(--t-muted) 45%,transparent)}
+.hours .now{background:var(--t-sel)}
+.hours em{font-style:normal;font-size:11px}
+/* Einstellungen */
+.sec{font:600 13px var(--f-body);color:var(--accent);padding:8px 4px 0}
+.pick{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pk{background:var(--t-surface);border:2px solid transparent;border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:8px;align-items:center}
+.pk.on{border-color:var(--accent)}
+.pk .mini{width:100%;height:120px;border-radius:8px;background:var(--t-cont);padding:6px;display:flex;flex-direction:column;gap:4px;overflow:hidden}
+.pk .mini .b{border-radius:3px;background:color-mix(in srgb,var(--t-muted) 35%,transparent)}
+.pk .mini .g{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+.pk label{display:flex;align-items:center;gap:8px;font-weight:500}
+.pk label i{width:16px;height:16px;border-radius:50%;border:2px solid var(--t-muted)}
+.pk.on label i{border:5px solid var(--accent)}
+.set{background:var(--t-surface);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:4px}
+.set .s{color:var(--t-muted);font-size:13px}
+.sw{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.tog{width:44px;height:26px;border-radius:13px;background:var(--accent);position:relative;flex:none}
+.tog::after{content:"";position:absolute;right:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff}
+.dim{opacity:.45}
+.measure{position:absolute;left:12px;right:12px;z-index:3;border:2px dashed var(--warn);border-radius:8px;pointer-events:none}
+.measure span{position:absolute;right:6px;top:-11px;background:var(--warn);color:#fff;font:500 11px var(--f-mono);padding:2px 6px;border-radius:4px}
+</style></head>
+<body><div class="wrap">
+
+<header>
+  <span class="kick">PlanetFOSS-App · Aktuell · Entwurf 6.12.2026</span>
+  <h1>Ansicht umschalten, ohne eine ganze Zeile dafür</h1>
+  <p class="lede">Die Leiste <i>Titelseite | Raster | Zeitstrahl</i> steht heute bei jedem Öffnen ganz oben und schiebt die Supernova um eine Zeile nach unten. Titelseite oder Raster wählt man einmal und behält es, deshalb wandert diese Wahl in die Einstellungen. Den Zeitstrahl wechselt man dagegen öfter, mal kurz zum Nachlesen und wieder zurück. Er braucht einen Schalter, der immer erreichbar ist und keinen Platz in der Liste kostet.</p>
+  <dl class="facts">
+    <dt>Heute</dt><dd>Leiste 40 dp + Abstände ≈ 52 dp über allem anderen, auf jeder Ansicht</dd>
+    <dt>Einstellungen</dt><dd>neuer Abschnitt <i>Aktuell</i> mit <i>Darstellung: Titelseite / Raster</i></dd>
+    <dt>Zeitstrahl</dt><dd>eigener Schalter, vier Varianten unten (A bis D), Empfehlung am Ende</dd>
+    <dt>Gespeichert</dt><dd>beides bleibt über Neustarts erhalten: Darstellung und „Zeitstrahl an“</dd>
+  </dl>
+</header>
+
+<section>
+  <h2>Ist und Einstellungen</h2>
+  <div class="row">
+    <figure class="fig"><div class="phone" id="p-ist"></div>
+      <figcaption><b>Heute.</b> Die Leiste steht vor der Supernova und bleibt auch beim Zeitstrahl. Rot markiert: der Platz, der frei wird.</figcaption></figure>
+    <figure class="fig"><div class="phone" id="p-set"></div>
+      <figcaption><b>Einstellungen → Aktuell.</b> Zwei Vorschaukarten statt zweier Radioknöpfe, weil man die Ansichten am Bild schneller unterscheidet. Der Hinweis darunter sagt, wo der Zeitstrahl sitzt.</figcaption></figure>
+  </div>
+</section>
+
+<section>
+  <span class="kick">Variante A</span>
+  <h2>Symbol in der Kopfleiste</h2>
+  <p>Ein Zeitstrahl-Symbol neben der Suche. Ein Tipp schaltet um, im Zeitstrahl ist das Symbol hinterlegt. Die Kopfleiste kommt beim Hochscrollen sofort wieder, der Schalter ist also immer einen Daumen weit weg. Beim ersten Start nach dem Update zeigt ein kleiner Hinweis einmal auf das Symbol.</p>
+  <div class="row">
+    <figure class="fig"><div class="phone" id="p-a1"></div><figcaption><b>Titelseite</b>, einmaliger Hinweis auf das neue Symbol.</figcaption></figure>
+    <figure class="fig"><div class="phone" id="p-a2"></div><figcaption><b>Zeitstrahl an.</b> Das Symbol ist hinterlegt, ein zweiter Tipp führt zurück zur gewählten Darstellung.</figcaption></figure>
+  </div>
+  <div class="verdict"><ul>
+    <li>Kostet 0 dp in der Liste, nur einen Platz in der Kopfleiste (dort ist mit Suche, Sprache, Einstellungen noch Raum für eins).</li>
+    <li>Gleiche Stelle wie die anderen Werkzeuge, Android-üblich; TalkBack liest „Zeitstrahl, an/aus“.</li>
+    <li>Schwäche: ein Symbol allein erklärt sich nicht. Der einmalige Hinweis und die Hilfe fangen das auf.</li>
+  </ul></div>
+</section>
+
+<section>
+  <span class="kick">Variante B</span>
+  <h2>Seitenleiste vom rechten Rand</h2>
+  <p>Ein schmaler Griff am rechten Rand öffnet eine Seitenleiste. Oben steht die Wahl zwischen der eingestellten Darstellung (<i>Titelseite</i> oder <i>Raster</i>) und dem <i>Zeitstrahl</i>, im Zeitstrahl darunter der Kompass wie auf der Website: jede Stunde mit Balken, Supernova und Komet markiert, ein Tipp springt hin.</p>
+  <div class="row">
+    <figure class="fig"><div class="phone" id="p-b1"></div><figcaption><b>Griff am Rand.</b> Er liegt über den Karten und muss angetippt werden: Wischen vom rechten Rand ist unter Android die Zurück-Geste.</figcaption></figure>
+    <figure class="fig"><div class="phone" id="p-b2"></div><figcaption><b>Seitenleiste offen</b>, im Zeitstrahl mit Kompass zum Springen.</figcaption></figure>
+  </div>
+  <div class="verdict"><ul>
+    <li>Kostet keine Zeile, bringt dafür den Kompass mit, der in der App noch fehlt (BACKLOG).</li>
+    <li>Schwäche: ein Griff am Rand ist unter Android ungewohnt, verdeckt einen Streifen der Karten und kollidiert mit der Zurück-Geste, wenn man doch wischt.</li>
+    <li>Zum bloßen Umschalten sind es zwei Tipps statt einem.</li>
+  </ul></div>
+</section>
+
+<section>
+  <span class="kick">Variante C</span>
+  <h2>Chip an der ersten Überschrift</h2>
+  <p>Kein eigener Schalter oben, sondern ein kleiner Chip rechts neben einer Überschrift, die ohnehin da ist: <i>Neueste Beiträge</i> auf der Titelseite, <i>Heute</i> im Zeitstrahl.</p>
+  <div class="row">
+    <figure class="fig"><div class="phone" id="p-c1"></div><figcaption><b>Titelseite.</b> Der Chip sitzt an der Überschrift über den Beiträgen, unter Supernova und Aufwind.</figcaption></figure>
+    <figure class="fig"><div class="phone" id="p-c2"></div><figcaption><b>Zeitstrahl.</b> Zurück über den Chip an <i>Heute</i>.</figcaption></figure>
+  </div>
+  <div class="verdict"><ul>
+    <li>Selbsterklärend, weil der Chip ein Wort trägt.</li>
+    <li>Schwäche: er scrollt mit weg. Wer weiter unten liest, muss erst nach oben. Und die Titelseite braucht dafür eine Überschrift, die sie heute nicht hat.</li>
+  </ul></div>
+</section>
+
+<section>
+  <span class="kick">Variante D</span>
+  <h2>Kleiner schwebender Knopf</h2>
+  <p>Ein Material-FAB unten rechts über der Navigationsleiste. Beim Runterscrollen schrumpft er aufs Symbol, beim Hochscrollen zeigt er wieder das Wort.</p>
+  <div class="row">
+    <figure class="fig"><div class="phone" id="p-d1"></div><figcaption><b>Ausgeklappt</b> nach dem Öffnen und beim Hochscrollen.</figcaption></figure>
+    <figure class="fig"><div class="phone" id="p-d2"></div><figcaption><b>Im Zeitstrahl</b>, eingeklappt beim Lesen.</figcaption></figure>
+  </div>
+  <div class="verdict"><ul>
+    <li>Immer sichtbar, gut mit dem Daumen erreichbar.</li>
+    <li>Schwäche: ein FAB steht unter Material für die wichtigste Aktion eines Bildschirms (Schreiben, Neu). Umschalten einer Ansicht ist das nicht. Er verdeckt außerdem die Ecke jeder zweiten Rasterkachel.</li>
+  </ul></div>
+</section>
+
+<section>
+  <h2>Empfehlung</h2>
+  <div class="verdict rec">
+    <span class="tag">A, später mit dem Kompass aus B</span>
+    <p><b>Variante A</b> löst das Problem mit den wenigsten Nebenwirkungen: null Platz in der Liste, ein Tipp hin und zurück, eine Stelle, an der Android-Nutzer Werkzeuge erwarten. Titelseite und Raster kommen in die Einstellungen.</p>
+    <p>Der Kompass aus <b>B</b> lohnt sich trotzdem, aber als eigener Schritt: im Zeitstrahl öffnet dann ein zweites Symbol (oder ein langer Druck auf das Zeitstrahl-Symbol) die Seitenleiste mit den Stunden. Der Griff am Rand entfällt.</p>
+    <p>Für die Website gilt dasselbe Muster nicht eins zu eins: Dort gibt es keine Einstellungen, die Wahl bleibt im Seitenkopf. Das schaue ich mir getrennt an, wenn die App steht.</p>
+  </div>
+</section>
+
+</div>
+<script>
+const I = {
+  search:'<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>',
+  gear:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>',
+  tl:'<svg viewBox="0 0 24 24"><path d="M6 3v18"/><circle cx="6" cy="7" r="2.2" fill="currentColor"/><circle cx="6" cy="16" r="2.2" fill="currentColor"/><path d="M11 7h9M11 16h7"/></svg>',
+  back:'<svg viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>',
+  chev:'<svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg>',
+  front:'<svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="7" rx="1.5"/><path d="M4 15h16M4 19h11"/></svg>',
+  home:'<svg viewBox="0 0 24 24"><path d="M3 11 12 4l9 7v9H3z"/></svg>',
+  radar:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg>',
+  disc:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></svg>',
+  book:'<svg viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></svg>',
+};
+const posts = [
+  {t:'10:42', s:'simon42', r:'Server', c:'--r-srv', h:'Proxmox VE 9.1: Was sich für das Homelab ändert', x:'Neue Netzwerk-Ansicht, ZFS-Pools im Assistenten und ein Kernel 6.17.'},
+  {t:'10:15', s:'GamingOnLinux', r:'Gaming', c:'--r-game', h:'Steam-Umfrage November: Linux-Anteil wieder höher', x:''},
+  {t:'09:58', s:'Linuxiac', r:'Desktop', c:'--r-desk', h:'KDE Plasma 6.6 Beta mit neuem Übersichtsmodus', x:''},
+  {t:'09:30', s:"It's FOSS", r:'Werkzeuge', c:'--r-tool', h:'Five ways to keep your dotfiles in order', x:''},
+  {t:'09:02', s:'heise', r:'Web', c:'--r-web', h:'Firefox 147 bringt eine Profilverwaltung', x:''},
+  {t:'08:40', s:'Linux und Ich', r:'Desktop', c:'--r-desk', h:'GNOME 50: Erste Eindrücke vom Entwicklungszweig', x:''},
+];
+const st = (dark=true) => `<div class="status${dark?'':' plain'}"><span>10:47</span><span>▾ ▮ 84 %</span></div>`;
+function topBar({tl=false, on=false, ring=false}={}) {
+  return `<div class="topbar"><span class="word">Planet<i>FOSS</i></span>
+    ${tl?`<div class="ib${on?' on':''}${ring?' ring':''}" title="Zeitstrahl">${I.tl}</div>`:''}
+    <div class="ib">${I.search}</div><span class="lang">Alle</span><div class="ib">${I.gear}</div></div>`;
+}
+const nav = () => `<div class="nav">${[['Aktuell',I.home,1],['Radar',I.radar],['Entdecken',I.disc],['Gespeichert',I.book]]
+  .map(([l,i,o])=>`<div class="${o?'on':''}"><span>${i}</span>${l}</div>`).join('')}</div>`;
+const nova = () => `<div class="novacard" style="flex:none"><span class="meta">✦ Supernova · 14 Quellen · gezündet 07:12</span>
+  <span class="t1" style="font-size:16px">Debian 13.3 schließt OpenSSH-Lücke</span>
+  <span class="meta">heise, Linuxiac, golem und 11 weitere</span></div>`;
+const lead = p => `<div class="lead" style="--c:var(${p.c})"><div class="img"></div><div class="in">
+  <span class="rub">${p.r}</span><span class="t1">${p.h}</span><span class="teaser">${p.x}</span><span class="meta">${p.s} · ${p.t}</span></div></div>`;
+const crow = p => `<div class="crow" style="--c:var(${p.c})"><div class="tx"><span class="rub">${p.r}</span><span class="t2">${p.h}</span><span class="meta">${p.s} · ${p.t}</span></div><div class="th"></div></div>`;
+const front = (n=4) => lead(posts[0]) + posts.slice(1,n).map(crow).join('');
+const tile = p => `<div class="tile" style="--c:var(${p.c})"><div class="img"></div><div class="in"><span class="rub">${p.r}</span><span class="t2">${p.h}</span><span class="meta">${p.s} · ${p.t}</span></div></div>`;
+const timeline = (head='') => `<div class="tl">${head||'<div class="day">Heute</div>'}
+  ${posts.slice(0,2).map(p=>`<div class="ax"><div class="dot"></div><div class="c"><span class="time">${p.t}</span>${crow(p)}</div></div>`).join('')}
+  <div class="ax nova"><div class="dot"></div><div class="c"><span class="time">09:58<small>gezündet 07:12</small></span>
+    <div class="novacard"><span class="meta">✦ Supernova · 14 Quellen</span><span class="t2">Debian 13.3 schließt OpenSSH-Lücke</span></div></div></div>
+  ${posts.slice(2,5).map(p=>`<div class="ax"><div class="dot"></div><div class="c"><span class="time">${p.t}</span>${crow(p)}</div></div>`).join('')}</div>`;
+const put = (id, html) => document.getElementById(id).innerHTML = `<div class="screen">${html}</div>`;
+
+// Ist
+put('p-ist', st()+topBar()+`<div class="body">
+  <div class="measure" style="top:6px;height:56px"><span>≈ 52 dp</span></div>
+  <div class="seg"><div class="on">Titelseite</div><div>Raster</div><div>Zeitstrahl</div></div>${nova()}${front(3)}</div>`+nav());
+
+// Einstellungen
+put('p-set', st(false)+`<div class="plainbar">${I.back}Einstellungen</div><div class="body">
+  <div class="sec">Aktuell</div>
+  <div class="set" style="gap:10px"><span>Darstellung</span>
+    <div class="pick">
+      <div class="pk on"><div class="mini"><div class="b" style="height:42px"></div><div class="b" style="height:8px;width:85%"></div><div class="b" style="height:14px"></div><div class="b" style="height:14px"></div><div class="b" style="height:14px"></div></div><label><i></i>Titelseite</label></div>
+      <div class="pk"><div class="mini"><div class="g"><div class="b" style="height:50px"></div><div class="b" style="height:50px"></div><div class="b" style="height:50px"></div><div class="b" style="height:50px"></div></div></div><label><i></i>Raster</label></div>
+    </div>
+    <span class="s">Den Zeitstrahl schaltest du in <i>Aktuell</i> oben über ${'<svg viewBox="0 0 24 24" style="width:15px;height:15px;vertical-align:-3px;stroke:currentColor;fill:none;stroke-width:1.8"><path d="M6 3v18"/><circle cx="6" cy="7" r="2.2" fill="currentColor"/><circle cx="6" cy="16" r="2.2" fill="currentColor"/><path d="M11 7h9M11 16h7"/></svg>'} ein und aus.</span></div>
+  <div class="sec dim">Radar</div>
+  <div class="set dim"><div class="sw"><div><div>Neues markieren</div><div class="s">Beiträge seit deinem letzten Besuch</div></div><div class="tog"></div></div></div>
+  <div class="sec dim">Supernovas</div>
+  <div class="set dim"><div class="sw"><div><div>Kometen zeigen</div><div class="s">Themen, die gerade aufsteigen</div></div><div class="tog"></div></div></div>
+  </div>`);
+
+// A
+put('p-a1', st()+topBar({tl:true, ring:true})+`<div class="body">
+  <div class="hint" style="top:6px;right:16px;--ar:124px"><b>Neu: Zeitstrahl.</b> Alle Beiträge nach Uhrzeit, mit Supernova und Kometen. Titelseite oder Raster wählst du in den Einstellungen.</div>
+  ${nova()}${front(3)}</div>`+nav());
+put('p-a2', st()+topBar({tl:true, on:true})+`<div class="body">${timeline()}</div>`+nav());
+
+// B
+put('p-b1', st()+topBar()+`<div class="body">${nova()}${front(3)}<div class="handle">${I.chev}</div></div>`+nav());
+put('p-b2', st()+topBar()+`<div class="body">${timeline()}</div>`+nav()+`<div class="scrim"></div>
+  <div class="sheet"><h5>Ansicht</h5>
+    <div class="opt"><i></i>Titelseite</div><div class="opt on"><i></i>Zeitstrahl</div>
+    <h5 style="margin-top:8px">Springen</h5>
+    <div class="hours">
+      ${[['10 Uhr',90,''],['09 Uhr',70,'<em style="color:var(--nova)">✦</em>'],['08 Uhr',45,'<em style="color:var(--comet)">●</em>'],['07 Uhr',30,''],['06 Uhr',20,''],['05 Uhr',8,''],['Gestern',60,'']]
+      .map(([h,w,m],i)=>`<div class="${i==1?'now':''}"><span>${h}</span><span class="bar" style="width:${w}%"></span>${m}</div>`).join('')}
+    </div></div>`);
+
+// C
+put('p-c1', st()+topBar()+`<div class="body">${nova()}
+  <div class="chipline"><h4>Neueste Beiträge</h4><span class="chip">${I.tl}Zeitstrahl</span></div>
+  ${front(3)}</div>`+nav());
+put('p-c2', st()+topBar()+`<div class="body">${timeline(`<div class="chipline" style="padding-left:28px;padding-bottom:8px"><span class="day" style="padding:0">Heute</span><span class="chip">${I.front}Titelseite</span></div>`)}</div>`+nav());
+
+// D
+put('p-d1', st()+topBar()+`<div class="body">${nova()}${front(3)}<div class="fab">${I.tl}Zeitstrahl</div></div>`+nav());
+put('p-d2', st()+topBar()+`<div class="body">${timeline()}<div class="fab">${I.front}</div></div>`+nav());
+</script>
+</body></html>

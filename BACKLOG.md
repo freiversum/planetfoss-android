@@ -206,8 +206,9 @@
 
 ## Website 2.0 in the app (2026-12-06)
 - [x] Latest: switch Front page · Grid · Timeline (kept in the settings), timeline with supernova and comet blocks
+- [x] Front page or grid in Settings → Display, the timeline as an icon in the top bar (mockup `docs/latest-view-switch-mockup.html`, variant A)
 - [x] Rubric colours 2.0, labels in sentence case, cut "hidden" note fixed
-- [ ] Timeline compass (posts per hour, jump, rubric filter) as on the website – on the phone a bar at the bottom (Jump · Filter · Happening now)
+- [ ] Timeline compass (posts per hour, jump, rubric filter) as on the website – as a side sheet from a second top-bar icon while the timeline is on (mockup variant B, without the edge handle)
 - [ ] Check supernova and comet blocks on the phone once something burns (unit-tested, not yet seen live)
 - [ ] Release only together with or after the website 2.0 going live (same palette and views on both)
 

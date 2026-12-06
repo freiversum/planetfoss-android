@@ -126,6 +126,7 @@ fun ItemListScreen(
 ) {
     val ui by vm.state.collectAsStateWithLifecycle()
     val homeView by vm.homeView.collectAsStateWithLifecycle()
+    val timelineHint by vm.timelineHint.collectAsStateWithLifecycle()
     val lang by vm.lang.collectAsStateWithLifecycle()
     val introOpen by vm.introOpen.collectAsStateWithLifecycle()
     val blocked by vm.blockedAccounts.collectAsStateWithLifecycle()
@@ -149,7 +150,14 @@ fun ItemListScreen(
             modifier = Modifier.nestedScroll(scroll.nestedScrollConnection),
             topBar = {
                 if (onBack == null) {
-                    TabTopBar(title, lang, vm::setLang, onSettings, scroll, onSearch = onSearch, brand = true)
+                    TabTopBar(
+                        title, lang, vm::setLang, onSettings, scroll, onSearch = onSearch, brand = true,
+                        // beside the detail pane Latest is always the front page with the situation there: no switch
+                        timeline = (homeView == net.planetfoss.app.data.prefs.HomeView.TIMELINE).takeIf { !novasBeside },
+                        onTimeline = vm::setTimeline,
+                        timelineHint = timelineHint && !novasBeside,
+                        onTimelineHintClosed = vm::closeTimelineHint,
+                    )
                 } else {
                     TopAppBar(
                         title = { Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis) },
@@ -174,7 +182,7 @@ fun ItemListScreen(
                 val support = source?.support?.takeIf { UrlPolicy.isWebUrl(it.url) }
                 val actions = LocalItemActions.current
                 val home = vm.target == ListTarget.Home
-                // website 2.0: front page, grid or timeline (beside the detail pane always the front page with the situation there)
+                // website 2.0: front page or grid (settings), or the timeline (top bar icon) (beside the detail pane always the front page with the situation there)
                 val view = if (home && !novasBeside) homeView else net.planetfoss.app.data.prefs.HomeView.FRONT
                 val timelineView = view == net.planetfoss.app.data.prefs.HomeView.TIMELINE
                 val gridView = view == net.planetfoss.app.data.prefs.HomeView.GRID
@@ -208,9 +216,6 @@ fun ItemListScreen(
                     bundle?.let { b -> item(key = "bundle", span = StaggeredGridItemSpan.FullLine) { BundleHeadBox(b) } }
                     if (introOpen) item(key = "intro", span = StaggeredGridItemSpan.FullLine) {
                         IntroHint(onHelp = { vm.closeIntro(); onHelp() }, onClose = vm::closeIntro)
-                    }
-                    if (home && !novasBeside) item(key = "view-switch", span = StaggeredGridItemSpan.FullLine) {
-                        HomeViewSwitch(view, vm::setHomeView)
                     }
                     // D-L4: the newest burning supernova in full, further ones compact
                     // in the timeline the supernova and the comets stand on the axis, not on top
