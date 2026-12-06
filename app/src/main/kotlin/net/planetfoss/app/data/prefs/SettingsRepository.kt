@@ -44,8 +44,8 @@ data class Settings(
     val homeLayout: HomeView = HomeView.FRONT,
     /** The timeline instead of [homeLayout]: switched by the icon in Latest's top bar, kept across restarts. */
     val homeTimeline: Boolean = false,
-    /** The one-time hint on the timeline icon was shown and closed (or the icon was used). */
-    val timelineHintSeen: Boolean = false,
+    /** Coach marks the user has acknowledged ([Hints]): each is shown once per device. */
+    val seenHints: Set<String> = emptySet(),
     /**
      * Opt-in: report opened articles and seen sponsor cards to planetfoss.net for the sources' reach
      * (anonymous daily totals). Off by default – without it the app reports nothing about what you read.
@@ -135,7 +135,8 @@ class SettingsRepository @Inject constructor(private val store: DataStore<Prefer
                 homeLayout = if (it[HOME_VIEW] == HomeView.GRID.name) HomeView.GRID else HomeView.FRONT,
                 // until 6.12.2026 the timeline was a third value of HOME_VIEW (development builds only)
                 homeTimeline = it[HOME_TIMELINE] ?: (it[HOME_VIEW] == HomeView.TIMELINE.name),
-                timelineHintSeen = it[TIMELINE_HINT] ?: false,
+                // timeline_hint: the single flag of the development builds before the set (6.12.2026)
+                seenHints = it[SEEN_HINTS].orEmpty() + listOfNotNull(Hints.TIMELINE.takeIf { _ -> it[TIMELINE_HINT] == true }),
                 countReach = it[COUNT_REACH] ?: false,
                 theme = ThemeMode.entries.firstOrNull { m -> m.name == it[THEME] } ?: ThemeMode.SYSTEM,
                 introClosed = it[INTRO_CLOSED] ?: false,
@@ -207,12 +208,14 @@ class SettingsRepository @Inject constructor(private val store: DataStore<Prefer
     suspend fun setHomeTimeline(on: Boolean) {
         store.edit {
             it[HOME_TIMELINE] = on
-            it[TIMELINE_HINT] = true
+            // using the icon is as good as reading its coach mark
+            it[SEEN_HINTS] = it[SEEN_HINTS].orEmpty() + Hints.TIMELINE
         }
     }
 
-    suspend fun setTimelineHintSeen() {
-        store.edit { it[TIMELINE_HINT] = true }
+    /** A coach mark was acknowledged (“Got it”, or its element was used): it is not shown again. */
+    suspend fun markHintSeen(key: String) {
+        store.edit { it[SEEN_HINTS] = it[SEEN_HINTS].orEmpty() + key }
     }
 
     suspend fun setShowComets(on: Boolean) {
@@ -266,6 +269,7 @@ class SettingsRepository @Inject constructor(private val store: DataStore<Prefer
         val HOME_VIEW = stringPreferencesKey("home_view")
         val HOME_TIMELINE = booleanPreferencesKey("home_timeline")
         val TIMELINE_HINT = booleanPreferencesKey("timeline_hint")
+        val SEEN_HINTS = stringSetPreferencesKey("seen_hints")
         val NOVA_NOTIFY = booleanPreferencesKey("nova_notify")
         val NOVA_INTERVAL = intPreferencesKey("nova_interval")
         val NOVA_BASELINE = booleanPreferencesKey("nova_baseline")

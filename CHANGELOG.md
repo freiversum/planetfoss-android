@@ -14,8 +14,15 @@ versions follow [Semantic Versioning](https://semver.org/).
   for the comet – and their posts do not repeat; the sponsor card after the eighth post). Both are kept, like the website keeps them in the
   browser; once, a tooltip below the icon explains it. Mockup with the rejected variants (side sheet, chip, floating
   button) in `docs/latest-view-switch-mockup.html`. Rules in `Latest.timeline`, tested in `LatestTest`.
+- Coach marks (`CoachMark`, `Hints`, concept in `docs/hints-and-header-mockup.html`): a violet bubble with a light
+  hairline, a shadow and a ring around the element it points at, so it stands out from light cards, dark supernova
+  blocks and the night sky of the top bar alike. One at a time, after the first-start assistant and the intro card;
+  only "Got it" or using the element closes it for good – leaving the screen no longer counts as seen. The timeline
+  hint is the first.
 
 ### Changed
+- The content-language button in the top bar is a globe with the language's code (none for both) and as wide as the
+  icons beside it; "DE + EN" no longer pushes the timeline icon and the search 35 dp to the left.
 - Rubric colours as on the website 2.0 (`RubricColors.kt`).
 - Labels in sentence case instead of spaced capitals ("Im Aufwind", "Im Orbit", "Neu", "Diskutiert bei", the supernova
   and comet badges, the keyboard help), as on the website.

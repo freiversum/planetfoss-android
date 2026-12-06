@@ -207,11 +207,11 @@ class ItemListViewModel @Inject constructor(
 
     /** The one-time hint on the timeline icon: after the first-start assistant and the intro hint, never beside them. */
     val timelineHint: StateFlow<Boolean> = settings.settings
-        .map { target == ListTarget.Home && it.loaded && it.setupDone && it.introClosed && !it.timelineHintSeen }
+        .map { target == ListTarget.Home && net.planetfoss.app.data.prefs.Hints.due(it, net.planetfoss.app.data.prefs.Hints.TIMELINE) }
         .stateIn(viewModelScope, SharingStarted.Eagerly, false)
 
     fun closeTimelineHint() {
-        viewModelScope.launch { settings.setTimelineHintSeen() }
+        viewModelScope.launch { settings.markHintSeen(net.planetfoss.app.data.prefs.Hints.TIMELINE) }
     }
     private var job: Job? = null
 

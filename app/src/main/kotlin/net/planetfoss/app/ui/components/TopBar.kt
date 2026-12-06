@@ -4,6 +4,14 @@
 package net.planetfoss.app.ui.components
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.sp
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
@@ -147,12 +155,12 @@ fun TabTopBar(
             val chooser = stringResource(R.string.lang_choose)
             val current = langLabel(lang)
             Box {
-                TextButton(
+                IconButton(
                     onClick = { open = true },
-                    colors = if (brand) ButtonDefaults.textButtonColors(contentColor = Color(0xFFB3A4FF)) else ButtonDefaults.textButtonColors(),
+                    colors = if (brand) androidx.compose.material3.IconButtonDefaults.iconButtonColors(contentColor = Color(0xFFC9CEE3)) else androidx.compose.material3.IconButtonDefaults.iconButtonColors(),
                     modifier = Modifier.semantics { contentDescription = "$chooser: $current" },
                 ) {
-                    Text(if (lang == ContentLang.ALL) stringResource(R.string.lang_chip_all) else lang.param.uppercase())
+                    LangGlyph(lang, brand)
                 }
                 DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
                     ContentLang.entries.forEach { l ->
@@ -172,35 +180,20 @@ fun TabTopBar(
 /**
  * The timeline switch of Latest (docs/latest-view-switch-mockup.html, variant A): an icon toggle in the top bar, filled
  * while the timeline is on. A tap switches between the timeline and the layout from the settings (front page or grid).
- * Once, after the update, a tooltip below it explains it.
+ * Once, a coach mark below it explains it ([CoachMark]); using the icon counts as having read it.
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun TimelineButton(on: Boolean, brand: Boolean, onChange: (Boolean) -> Unit, hint: Boolean, onHintClosed: () -> Unit) {
-    val tip = androidx.compose.material3.rememberTooltipState(isPersistent = true)
-    androidx.compose.runtime.LaunchedEffect(hint) { if (hint) { kotlinx.coroutines.delay(600); tip.show() } }
-    // the tooltip went away (tap outside, “OK”, the icon itself): it is not shown again
-    var shown by rememberSaveable { mutableStateOf(false) }
-    androidx.compose.runtime.LaunchedEffect(tip.isVisible) {
-        if (tip.isVisible) shown = true else if (shown && hint) onHintClosed()
-    }
-    val scope = androidx.compose.runtime.rememberCoroutineScope()
     val label = stringResource(R.string.view_timeline)
-    androidx.compose.material3.TooltipBox(
-        positionProvider = androidx.compose.material3.TooltipDefaults.rememberTooltipPositionProvider(androidx.compose.material3.TooltipAnchorPosition.Below),
-        tooltip = {
-            RichTooltip(
-                title = { Text(stringResource(R.string.timeline_hint_title)) },
-                action = { TextButton(onClick = { scope.launch { tip.dismiss() } }) { Text(stringResource(R.string.timeline_hint_ok)) } },
-            ) { Text(stringResource(R.string.timeline_hint_text)) }
-        },
-        state = tip,
-        // the hint is opened by the app only, not by a long press on the icon
-        enableUserInput = false,
+    CoachMark(
+        visible = hint,
+        title = stringResource(R.string.timeline_hint_title),
+        text = stringResource(R.string.timeline_hint_text),
+        onGotIt = onHintClosed,
     ) {
         androidx.compose.material3.FilledTonalIconToggleButton(
             checked = on,
-            onCheckedChange = { onChange(it); if (tip.isVisible) tip.dismiss() },
+            onCheckedChange = onChange,
             colors = if (brand) {
                 androidx.compose.material3.IconButtonDefaults.filledTonalIconToggleButtonColors(
                     containerColor = Color.Transparent,
@@ -214,6 +207,28 @@ private fun TimelineButton(on: Boolean, brand: Boolean, onChange: (Boolean) -> U
             modifier = Modifier.semantics { contentDescription = label },
         ) {
             Icon(painterResource(R.drawable.ic_timeline), contentDescription = null)
+        }
+    }
+}
+
+/**
+ * The content language as a globe with the language's code on it (docs/hints-and-header-mockup.html, variant 3): the same
+ * width as the icons beside it whatever is chosen, so the timeline icon and the search no longer jump. Without a code
+ * the globe means both languages.
+ */
+@Composable
+private fun LangGlyph(lang: ContentLang, brand: Boolean) {
+    Box(Modifier.size(40.dp), contentAlignment = Alignment.Center) {
+        Icon(painterResource(R.drawable.ic_language), contentDescription = null, modifier = Modifier.size(24.dp))
+        if (lang != ContentLang.ALL) {
+            Text(
+                lang.param.uppercase(),
+                style = net.planetfoss.app.ui.theme.MetaStyle.copy(fontSize = 8.5.sp, lineHeight = 9.sp, fontWeight = FontWeight.SemiBold),
+                color = Color.White,
+                modifier = Modifier.align(Alignment.BottomEnd).padding(end = 3.dp, bottom = 7.dp)
+                    .background(if (brand) Color(0xFF4527D9) else MaterialTheme.colorScheme.primary, RoundedCornerShape(3.dp))
+                    .padding(horizontal = 2.dp, vertical = 0.5.dp),
+            )
         }
     }
 }

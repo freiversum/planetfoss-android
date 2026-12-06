@@ -38,7 +38,6 @@
     <string name="lang_de">Deutsch</string>
     <string name="lang_en">Englisch</string>
     <string name="lang_choose">Sprache der Inhalte</string>
-    <string name="lang_chip_all">DE + EN</string>
 
     <string name="retry">Erneut versuchen</string>
     <string name="loading">Wird geladen</string>
@@ -687,7 +686,7 @@
     <string name="tl_ignited">gezündet %1$s</string>
     <string name="timeline_hint_title">Neu: Zeitstrahl</string>
     <string name="timeline_hint_text">Alle Beiträge nach Uhrzeit, mit Supernovas und Kometen. Titelseite oder Raster wählst du in den Einstellungen unter Darstellung.</string>
-    <string name="timeline_hint_ok">Verstanden</string>
+    <string name="coach_got_it">Verstanden</string>
     <string name="home_layout_title">Aktuell</string>
     <string name="home_layout_hint">Den Zeitstrahl schaltest du oben in Aktuell über das Symbol ein und aus.</string>
 </resources>

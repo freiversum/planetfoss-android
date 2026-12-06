@@ -57,7 +57,7 @@ class SettingsRepositoryTest {
         val scope = TestScope(UnconfinedTestDispatcher())
         val repo = SettingsRepository(PreferenceDataStoreFactory.create(scope = scope) { tmp.newFile("h.preferences_pb") })
         assertEquals(HomeView.FRONT, repo.settings.first().homeView)
-        assertFalse(repo.settings.first().timelineHintSeen)
+        assertTrue(Hints.TIMELINE !in repo.settings.first().seenHints)
         repo.setHomeLayout(HomeView.GRID)
         assertEquals(HomeView.GRID, repo.settings.first().homeView)
         // the icon in Latest: timeline on, the layout from the settings stays for the way back
@@ -65,7 +65,7 @@ class SettingsRepositoryTest {
         val on = repo.settings.first()
         assertEquals(HomeView.TIMELINE, on.homeView)
         assertEquals(HomeView.GRID, on.homeLayout)
-        assertTrue(on.timelineHintSeen)
+        assertTrue(Hints.TIMELINE in on.seenHints)
         repo.setHomeTimeline(false)
         assertEquals(HomeView.GRID, repo.settings.first().homeView)
     }
@@ -78,5 +78,17 @@ class SettingsRepositoryTest {
         val s = SettingsRepository(store).settings.first()
         assertEquals(HomeView.TIMELINE, s.homeView)
         assertEquals(HomeView.FRONT, s.homeLayout)
+    }
+
+    @Test
+    fun coachMarksWaitForSetupAndForEachOther() = runTest {
+        val scope = TestScope(UnconfinedTestDispatcher())
+        val repo = SettingsRepository(PreferenceDataStoreFactory.create(scope = scope) { tmp.newFile("c.preferences_pb") })
+        // never beside the first-start assistant or the intro card
+        assertFalse(Hints.due(repo.settings.first(), Hints.TIMELINE))
+        repo.finishSetup()
+        assertTrue(Hints.due(repo.settings.first(), Hints.TIMELINE))
+        repo.markHintSeen(Hints.TIMELINE)
+        assertFalse(Hints.due(repo.settings.first(), Hints.TIMELINE))
     }
 }

@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PlanetFOSS: Hinweise und Sprachumschalter</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap">
+<style>
+:root{
+  --bg:#F5F6FB; --fg:#141A3A; --muted:#586079; --line:#DCE0EE; --card:#FFFFFF; --accent:#4527D9; --accent-soft:#E6E0FF; --warn:#C2401F;
+  --f-display:"Space Grotesk",system-ui,sans-serif; --f-body:"Inter",system-ui,sans-serif; --f-mono:"JetBrains Mono",ui-monospace,monospace;
+}
+@media (prefers-color-scheme: dark){:root{--bg:#070A1A; --fg:#F5F6FB; --muted:#8F97B5; --line:#232B55; --card:#0B1026; --accent:#B3A4FF; --accent-soft:#2A2363; --warn:#FF8A6E; color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.55 var(--f-body);padding:32px 16px 72px}
+.wrap{max-width:1180px;margin:0 auto;display:flex;flex-direction:column;gap:56px}
+h1,h2,h3{font-family:var(--f-display);font-weight:600;text-wrap:balance;margin:0;line-height:1.15}
+h1{font-size:clamp(28px,4vw,38px)} h2{font-size:24px} h3{font-size:17px}
+p{margin:0;max-width:72ch}
+.kick{font:500 13px/1 var(--f-mono);color:var(--accent)}
+header,section{display:flex;flex-direction:column;gap:16px}
+.lede{font-size:17px;color:var(--muted)}
+.row{display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start}
+figure{margin:0;display:flex;flex-direction:column;gap:10px}
+figcaption{font-size:14px;color:var(--muted);max-width:320px}
+figcaption b{color:var(--fg);font-weight:600}
+.box{border:1px solid var(--line);border-radius:16px;padding:20px 24px;background:var(--card);display:flex;flex-direction:column;gap:10px}
+.box.rec{border-color:var(--accent)}
+.tag{align-self:flex-start;font:500 12px/1 var(--f-mono);padding:4px 8px;border-radius:6px;background:var(--accent-soft);color:var(--accent)}
+ul,ol{margin:0;padding-left:20px} li{margin:3px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px solid var(--line)}
+th{font-weight:600;color:var(--muted)}
+td:first-child{font-weight:600;white-space:nowrap}
+code,pre{font-family:var(--f-mono);font-size:13px}
+pre{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;overflow:auto;margin:0;line-height:1.5}
+
+/* ===== Handy-Ausschnitt: nur Kopf und die ersten Karten ===== */
+.ph{width:340px;height:440px;border-radius:32px 32px 0 0;background:#0B1026;padding:9px 9px 0;position:relative}
+.sc{position:relative;height:100%;border-radius:24px 24px 0 0;overflow:hidden;display:flex;flex-direction:column;font-size:14px;line-height:1.4;background:var(--s-bg);color:var(--s-fg)}
+.lt{--s-bg:#F5F6FB;--s-surf:#FFFFFF;--s-fg:#141A3A;--s-muted:#586079;--s-line:#DCE0EE;--s-inv:#2B3050;--s-onInv:#F5F6FB;--s-acc:#4527D9;--s-onAcc:#FFFFFF;--s-accSoft:#E6E0FF;--s-tipSurf:#FFFFFF}
+.dk{--s-bg:#0B1026;--s-surf:#141A3A;--s-fg:#F5F6FB;--s-muted:#8F97B5;--s-line:#232B55;--s-inv:#E6E8F2;--s-onInv:#141A3A;--s-acc:#6E5BEB;--s-onAcc:#FFFFFF;--s-accSoft:#2A2363;--s-tipSurf:#1C2449}
+.status{height:26px;display:flex;align-items:center;justify-content:space-between;padding:0 18px;font:500 12px var(--f-body);color:#F5F6FB;background:#0B1026}
+.top{height:56px;display:flex;align-items:center;gap:2px;padding:0 4px 0 14px;color:#C9CEE3;background:#0B1026;position:relative}
+.word{font:600 19px var(--f-display);color:#F5F6FB;flex:1}
+.word i{font-style:normal;color:#B3A4FF}
+.ib{width:40px;height:40px;border-radius:20px;display:grid;place-items:center;position:relative;flex:none}
+.ib svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.ib.ring::after{content:"";position:absolute;inset:-3px;border-radius:50%;border:2px solid var(--ringc,#FFC94D)}
+.lang{font:600 14px var(--f-body);color:#B3A4FF;padding:0 10px;height:40px;display:flex;align-items:center;flex:none}
+.body{flex:1;padding:12px;display:flex;flex-direction:column;gap:10px;position:relative}
+.nova{background:linear-gradient(160deg,#1B1748,#0B1026);color:#F5F6FB;border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:4px;border:1px solid #2E3566}
+.meta{font:400 12px var(--f-mono);color:var(--s-muted)} .nova .meta{color:#9AA2C2}
+.t1{font:600 16px/1.25 var(--f-display)}
+.card{background:var(--s-surf);border-radius:14px;overflow:hidden;border:1px solid var(--s-line)}
+.img{height:120px;background:linear-gradient(135deg,#0B7A6E,#0b3a3a)}
+.card .in{padding:10px 12px;display:flex;flex-direction:column;gap:4px}
+.rub{font:600 12px var(--f-body);color:#0B7A6E} .dk .rub{color:#2DD4BF}
+/* Sprechblasen */
+.tip{position:absolute;z-index:5;top:72px;right:12px;width:262px;border-radius:14px;padding:12px 14px 6px;display:flex;flex-direction:column;gap:4px;font-size:13px;line-height:1.4}
+.tip b{font:600 14px var(--f-body)}
+.tip .act{display:flex;justify-content:flex-end;gap:4px;margin-top:2px}
+.tip .act span{font-weight:600;font-size:13px;padding:8px 10px;border-radius:16px}
+.tip::before{content:"";position:absolute;top:-7px;right:var(--ar,128px);width:14px;height:14px;transform:rotate(45deg);background:inherit;border-left:inherit;border-top:inherit;border-radius:3px 0 0 0}
+.tip.now{background:#2B3050;color:#F5F6FB;box-shadow:none}
+.tip.now .act span{color:#B3A4FF}
+.tip.m3{background:var(--s-tipSurf);color:var(--s-fg);box-shadow:0 2px 6px rgba(0,0,0,.12)}
+.tip.m3 .act span{color:var(--s-acc)}
+.tip.inv{background:var(--s-inv);color:var(--s-onInv);box-shadow:0 10px 28px rgba(7,10,26,.35),0 2px 6px rgba(7,10,26,.25)}
+.tip.inv .act span{color:var(--s-acc)} .dk .tip.inv .act span{color:#4527D9}
+.tip.acc{background:var(--s-acc);color:var(--s-onAcc);border:1px solid rgba(255,255,255,.18);box-shadow:0 10px 28px rgba(7,10,26,.35),0 2px 6px rgba(7,10,26,.25)}
+.tip.acc .act span{background:rgba(255,255,255,.16);color:#fff}
+.tip.acc .act span.q{background:none;color:rgba(255,255,255,.85)}
+.tip.spot{background:var(--s-surf);color:var(--s-fg);border:1px solid var(--s-line);box-shadow:0 10px 28px rgba(7,10,26,.35)}
+.tip.spot .act span{color:var(--s-acc)}
+.scrim{position:absolute;inset:0;z-index:4;pointer-events:none;
+  background:radial-gradient(circle at var(--sx) var(--sy),transparent 0 26px,rgba(7,10,26,.62) 27px)}
+.mark{position:absolute;left:12px;right:12px;z-index:6;border:2px dashed var(--warn);border-radius:10px;pointer-events:none}
+/* Hinweiskarte und Kurzmeldung */
+.hcard{background:var(--s-surf);border:1px solid var(--s-line);border-radius:14px;display:flex;overflow:hidden}
+.hcard .edge{width:4px;background:#6E5BEB;flex:none}
+.hcard .tx{padding:10px 12px;flex:1;display:flex;flex-direction:column;gap:4px;font-size:13px}
+.hcard .tx b{font-size:14px}
+.hcard .tx span.l{color:var(--s-acc);font-weight:600}
+.snack{position:absolute;left:12px;right:12px;bottom:14px;z-index:5;background:var(--s-inv);color:var(--s-onInv);border-radius:10px;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;font-size:13px;box-shadow:0 6px 18px rgba(7,10,26,.3)}
+.snack span{font-weight:600;color:#B3A4FF} .dk .snack span{color:#4527D9}
+
+/* Sprachumschalter-Streifen */
+.strip{width:340px;border-radius:14px;overflow:hidden;background:#0B1026;display:flex;flex-direction:column}
+.strip .top{border-bottom:1px solid #1C2449}
+.strip .top:last-child{border-bottom:0}
+.lg1{width:64px;height:32px;border:1px solid #3A3F6B;border-radius:16px;display:grid;place-items:center;font:600 12.5px var(--f-mono);color:#D8D1FF;flex:none;margin:0 4px}
+.lg2{width:40px;height:40px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;font:600 12px/1.15 var(--f-mono);flex:none}
+.lg2 span{color:#D8D1FF} .lg2 span.off{color:#4A5080}
+.lg3{width:40px;height:40px;display:grid;place-items:center;position:relative;color:#C9CEE3;flex:none}
+.lg3 svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8}
+.lg3 em{position:absolute;right:0;bottom:3px;font:600 9.5px/1 var(--f-mono);font-style:normal;background:#4527D9;color:#fff;padding:2px 3px;border-radius:4px}
+.ruler{position:relative;height:0}
+.lang{position:relative}
+.wlabel{position:absolute;left:0;right:0;bottom:-3px;text-align:center;font:500 10px var(--f-mono);color:#FFC94D}
+</style></head>
+<body><div class="wrap">
+
+<header>
+  <span class="kick">PlanetFOSS-App · Konzept 6.12.2026</span>
+  <h1>Hinweise, die sich abheben, und ein Sprachumschalter mit fester Breite</h1>
+  <p class="lede">Der neue Zeitstrahl-Hinweis verschwimmt mit dem, was unter ihm liegt: Im Mockup war er dunkel auf der dunklen Supernova, in der App ist er hellgrau auf hellen Karten. Daraus wird hier ein Baustein für alle Hinweise dieser Art. Dazu kommt der Sprachumschalter in der Kopfleiste, der zwischen „DE + EN“, „DE“ und „EN“ die Breite wechselt und dabei das Zeitstrahl-Symbol und die Suche verschiebt.</p>
+</header>
+
+<section>
+  <h2>Was heute nicht passt</h2>
+  <div class="row">
+    <figure><div class="ph"><div class="sc dk" id="ist-mock"></div></div>
+      <figcaption><b>Mockup, dunkel.</b> Blase und Supernova haben fast dieselbe Farbe, der Rand der Blase ist nicht zu sehen.</figcaption></figure>
+    <figure><div class="ph"><div class="sc lt" id="ist-app"></div></div>
+      <figcaption><b>App, hell</b> (Material-RichTooltip). Hellgrau auf hellgrau, kaum Schatten; die Blase liest sich wie eine weitere Karte.</figcaption></figure>
+  </div>
+</section>
+
+<section>
+  <span class="kick">Teil 1</span>
+  <h2>Drei Arten von Hinweisen</h2>
+  <p>Nicht jeder Hinweis ist eine Sprechblase. Welche Art passt, hängt davon ab, ob er auf ein Bedienelement zeigt und ob er auf eine Aktion antwortet.</p>
+  <table>
+    <tr><th>Art</th><th>Wofür</th><th>Wie lange</th><th>Beispiele in der App</th></tr>
+    <tr><td>Wegweiser</td><td>zeigt auf ein Bedienelement, das neu ist oder leicht übersehen wird</td><td>bis „Verstanden“ oder bis das Element benutzt wird; einmal je Hinweis</td><td>Zeitstrahl-Symbol; später Kompass, Rubrik folgen</td></tr>
+    <tr><td>Hinweiskarte</td><td>erklärt etwas in der Liste selbst, ohne auf ein Element zu zeigen</td><td>bis zum Schließen (×)</td><td>Einstieg in Aktuell, Wochenrückblick, „N ausgeblendet“</td></tr>
+    <tr><td>Kurzmeldung</td><td>bestätigt eine Aktion, oft mit „Rückgängig“</td><td>4 bis 10 Sekunden</td><td>gemerkt, ausgeblendet, Export fertig</td></tr>
+  </table>
+  <div class="row">
+    <figure><div class="ph"><div class="sc lt" id="fam-card"></div></div><figcaption><b>Hinweiskarte</b>: wie der heutige Einstieg, mit dem violetten Rand der Website. Sie steht in der Liste und scrollt mit.</figcaption></figure>
+    <figure><div class="ph"><div class="sc dk" id="fam-snack"></div></div><figcaption><b>Kurzmeldung</b>: die Material-Snackbar, unverändert, umgekehrte Fläche, unten über der Navigation.</figcaption></figure>
+  </div>
+  <p>Die Hinweiskarte und die Kurzmeldung gibt es schon und sie lesen sich gut. Neu zu gestalten ist nur der Wegweiser.</p>
+</section>
+
+<section>
+  <span class="kick">Teil 1 · Wegweiser</span>
+  <h2>Drei Varianten für die Sprechblase</h2>
+  <p>Jede Variante je einmal im hellen und im dunklen Design, über den gleichen Inhalten wie oben.</p>
+
+  <h3>A · Umgekehrte Fläche mit Schatten</h3>
+  <div class="row">
+    <figure><div class="ph"><div class="sc lt" id="a-lt"></div></div><figcaption>Hell: dunkle Blase auf hellen Karten. Stößt sie an die Supernova, verschwimmt sie wieder.</figcaption></figure>
+    <figure><div class="ph"><div class="sc dk" id="a-dk"></div></div><figcaption>Dunkel: helle Blase, deutlich, aber grell neben dem Nachthimmel der Kopfleiste.</figcaption></figure>
+  </div>
+
+  <h3>B · Violette Blase</h3>
+  <div class="row">
+    <figure><div class="ph"><div class="sc lt" id="b-lt"></div></div><figcaption>Hell: violett hebt sich von Weiß, Grau und vom Nachtblau ab. Der Ring ums Symbol ist ebenfalls violett.</figcaption></figure>
+    <figure><div class="ph"><div class="sc dk" id="b-dk"></div></div><figcaption>Dunkel: das hellere Violett der Nebel-Farbe, weiße Schrift (Kontrast 5 : 1), heller Haarrand gegen die Supernova.</figcaption></figure>
+  </div>
+
+  <h3>C · Scheinwerfer</h3>
+  <div class="row">
+    <figure><div class="ph"><div class="sc lt" id="c-lt"></div></div><figcaption>Alles außer dem Symbol wird abgedunkelt, die Blase steht auf dem Schleier.</figcaption></figure>
+    <figure><div class="ph"><div class="sc dk" id="c-dk"></div></div><figcaption>Stärkste Trennung, aber sie hält den Nutzer an, bevor er überhaupt etwas gelesen hat.</figcaption></figure>
+  </div>
+
+  <div class="box"><ul>
+    <li><b>A</b> trennt nur über Helligkeit. Das klappt, solange darunter das Gegenteil liegt. Aktuell hat aber helle Karten und dunkle Supernova-Blöcke, also trifft die Blase früher oder später auf ihre eigene Farbe.</li>
+    <li><b>B</b> trennt über den Farbton. Violett kommt in der App sonst nur an kleinen Stellen vor (Auswahl, Links), nie als Fläche. Die Blase gehört damit erkennbar zur App-Führung und nicht zum Inhalt, in beiden Designs.</li>
+    <li><b>C</b> ist für einen Rundgang mit mehreren Schritten gedacht. Für einen einzelnen Hinweis ist es zu viel.</li>
+  </ul></div>
+</section>
+
+<section>
+  <h2>Regeln für den Wegweiser</h2>
+  <div class="box">
+    <ol>
+      <li><b>Abheben über drei Mittel zugleich:</b> eigener Farbton (Violett), heller Haarrand 1 dp, Schatten in zwei Stufen. Fällt eins weg (dunkle Supernova, Nachthimmel), tragen die anderen beiden.</li>
+      <li><b>Zeigen:</b> Spitze auf die Mitte des Elements, dazu ein Ring 2 dp im selben Violett um das Element. Kein Pulsieren.</li>
+      <li><b>Text:</b> Titel mit „Neu: …“ oder dem Namen der Funktion, darunter höchstens zwei Sätze. Höchstens 280 dp breit.</li>
+      <li><b>Knöpfe:</b> ein Hauptknopf „Verstanden“, wahlweise ein leiser zweiter („Mehr dazu“ in die Hilfe). Keine Schließen-Kreuze.</li>
+      <li><b>Einer zur Zeit:</b> nie zwei Wegweiser auf einmal, nie während Einrichtungsassistent, Einstiegskarte, Dialog oder Kurzmeldung. Wartet einer, kommt er beim nächsten Öffnen.</li>
+      <li><b>Gesehen gilt erst</b> nach „Verstanden“, nach Benutzen des Elements oder nach 3 Sekunden sichtbar mit anschließendem Tipp irgendwo. Verlässt man den Bildschirm vorher, kommt er wieder. Das behebt den Fehler aus dem Emulator, bei dem der Hinweis ungesehen als erledigt galt.</li>
+      <li><b>Barrierefreiheit:</b> TalkBack liest Titel und Text, der Fokus springt auf „Verstanden“. Ohne Animation, wenn „Animationen entfernen“ an ist.</li>
+    </ol>
+  </div>
+</section>
+
+<section>
+  <h2>Ein Baustein in der App</h2>
+  <p>Ein Wegweiser braucht im Bildschirm nur einen Schlüssel und die Texte. Was gesehen ist, merkt sich ein Satz von Schlüsseln in den Einstellungen; die Warteschlange entscheidet, welcher gerade dran ist.</p>
+<pre>// am Element
+Wegweiser(
+    key = Hints.TIMELINE,                       // "timeline", einmal je Gerät
+    title = R.string.timeline_hint_title,
+    text = R.string.timeline_hint_text,
+    more = { onHelp("zeitstrahl") },            // optional
+) {
+    TimelineToggle(…)
+}
+
+// Hints: Schlüssel, Reihenfolge, Bedingungen an einer Stelle
+object Hints {
+    const val TIMELINE = "timeline"             // nach Setup + Einstiegskarte
+    const val COMPASS = "compass"               // erst wenn TIMELINE gesehen ist
+}
+// SettingsRepository: seenHints: Set&lt;String&gt; statt je ein Boolean
+</pre>
+  <p>Die Website kann dieselben Werte übernehmen (Violett, Haarrand, Schatten, „Verstanden“), falls sie Wegweiser bekommt; sie hat heute keine.</p>
+</section>
+
+<section>
+  <span class="kick">Teil 2</span>
+  <h2>Sprachumschalter mit fester Breite</h2>
+  <p>Heute ist der Knopf so breit wie sein Text. „DE + EN“ ist 74 dp breit, „DE“ und „EN“ 39 dp; beim Umschalten springen Zeitstrahl-Symbol und Suche um 35 dp. Drei Lösungen, jeweils in allen drei Zuständen untereinander:</p>
+  <div class="row">
+    <figure><div class="strip" id="lg-now"></div><figcaption><b>Heute.</b> Die gelben Zahlen sind die Breite des Knopfes.</figcaption></figure>
+    <figure><div class="strip" id="lg-1"></div><figcaption><b>1 · Feste Pille.</b> 64 dp, Text mittig in Mono. Ruhig, aber breiter als nötig, solange nur eine Sprache gewählt ist.</figcaption></figure>
+  </div>
+  <div class="row">
+    <figure><div class="strip" id="lg-2"></div><figcaption><b>2 · Gestapelt.</b> DE über EN, so groß wie ein Symbol (40 dp). Die abgewählte Sprache ist gedämpft. Man sieht beide Möglichkeiten und den Zustand auf einen Blick.</figcaption></figure>
+    <figure><div class="strip" id="lg-3"></div><figcaption><b>3 · Globus mit Marke.</b> Das Globus-Symbol aus dem Einrichtungsassistenten, unten rechts ein Kürzel; bei beiden Sprachen ohne Marke. Am wenigsten lesbar.</figcaption></figure>
+  </div>
+  <div class="box"><ul>
+    <li><b>1</b> löst das Springen, nimmt aber dauerhaft den meisten Platz.</li>
+    <li><b>2</b> ist so schmal wie die Symbole daneben und reiht sich in deren Raster ein. Es zeigt als einzige Lösung, welche Sprache <i>nicht</i> gewählt ist. TalkBack liest „Sprache der Inhalte: Deutsch und Englisch“.</li>
+    <li><b>3</b> braucht ein Wissen, das der Globus nicht hergibt: dass „ohne Marke“ beide Sprachen heißt.</li>
+  </ul></div>
+</section>
+
+<section>
+  <h2>Empfehlung</h2>
+  <div class="box rec">
+    <span class="tag">Wegweiser B · Sprachumschalter 2</span>
+    <p><b>Wegweiser B</b>, die violette Blase mit Haarrand, Schatten und Ring: Sie hebt sich in beiden Designs und über jeder Karte ab und bleibt als App-Führung erkennbar. Gebaut als ein Baustein mit Schlüssel und Warteschlange, der Zeitstrahl-Hinweis zieht als erster um. Hinweiskarte und Kurzmeldung bleiben, wie sie sind.</p>
+    <p><b>Sprachumschalter 2</b>, gestapelt in Symbolbreite: Die Kopfleiste bleibt in jedem Zustand gleich, und der Knopf zeigt mehr als heute. Das Menü beim Antippen bleibt unverändert.</p>
+  </div>
+</section>
+
+</div>
+<script>
+const I = {
+  tl:'<svg viewBox="0 0 24 24"><path d="M6 3v18"/><circle cx="6" cy="7" r="2.2" fill="currentColor"/><circle cx="6" cy="16" r="2.2" fill="currentColor"/><path d="M11 7h9M11 16h7"/></svg>',
+  search:'<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>',
+  gear:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg>',
+  globe:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.6 5.6 3.6 9s-1.1 6.4-3.6 9c-2.5-2.6-3.6-5.6-3.6-9S9.5 5.6 12 3z"/></svg>',
+};
+const status = '<div class="status"><span>10:47</span><span>▾ ▮ 84 %</span></div>';
+const topBar = (o={}) => `<div class="top"><span class="word">Planet<i>FOSS</i></span>
+  <div class="ib${o.ring?' ring':''}" style="${o.ringc?'--ringc:'+o.ringc:''}">${I.tl}</div><div class="ib">${I.search}</div>
+  ${o.lang ?? '<span class="lang">DE + EN</span>'}<div class="ib">${I.gear}</div></div>`;
+const content = `<div class="nova"><span class="meta">✦ Supernova · 14 Quellen · gezündet 07:12</span><span class="t1">Debian 13.3 schließt OpenSSH-Lücke</span><span class="meta">heise, Linuxiac, golem und 11 weitere</span></div>
+  <div class="card"><div class="img"></div><div class="in"><span class="rub">Server</span><span class="t1">Proxmox VE 9.1: Was sich für das Homelab ändert</span></div></div>`;
+const tip = (cls, two=false) => `<div class="tip ${cls}"><b>Neu: Zeitstrahl</b><span>Alle Beiträge nach Uhrzeit, mit Supernovas und Kometen. Titelseite oder Raster wählst du in den Einstellungen.</span>
+  <div class="act">${two?'<span class="q">Mehr dazu</span>':''}<span>Verstanden</span></div></div>`;
+const put = (id, html) => document.getElementById(id).innerHTML = html;
+// Spitze: Symbol-Mitte liegt 4+40+70+40+20 = 174 px vom rechten Rand des Kopfes, Blase steht 12 px vom Rand
+const ar = 174 - 12 - 7;
+const screen = (id, cls, o={}) => {
+  put(id, status + topBar(o) + `<div class="body">${content}${o.extra||''}</div>${o.over||''}`);
+  document.querySelectorAll('#'+id+' .tip').forEach(t => t.style.setProperty('--ar', ar+'px'));
+};
+screen('ist-mock', 'dk', {ring:true, over: tip('now')});
+screen('ist-app', 'lt', {over: tip('m3')});
+screen('a-lt', 'lt', {ring:true, ringc:'#2B3050', over: tip('inv')});
+screen('a-dk', 'dk', {ring:true, ringc:'#E6E8F2', over: tip('inv')});
+screen('b-lt', 'lt', {ring:true, ringc:'#8F7BFF', over: tip('acc', true)});
+screen('b-dk', 'dk', {ring:true, ringc:'#8F7BFF', over: tip('acc', true)});
+// Scheinwerfer: Kreis um das Symbol (Mitte im Bildschirm: x = 322 - 174, y = 26 + 28)
+const spot = `<div class="scrim" style="--sx:${322-174}px;--sy:54px"></div>`;
+screen('c-lt', 'lt', {over: spot + tip('spot', true)});
+screen('c-dk', 'dk', {over: spot + tip('spot', true)});
+put('fam-card', status + topBar() + `<div class="body"><div class="hcard"><div class="edge"></div><div class="tx"><b>Neu hier?</b><span>Oben, was gerade brennt, darunter alle neuen Beiträge aus über 300 Quellen.</span><span class="l">So funktioniert PlanetFOSS →</span></div></div>${content}</div>`);
+put('fam-snack', status + topBar() + `<div class="body">${content}</div><div class="snack">Gemerkt<span>Rückgängig</span></div>`);
+
+// Sprachumschalter
+const row = lang => `<div class="top"><span class="word">Planet<i>FOSS</i></span><div class="ib">${I.tl}</div><div class="ib">${I.search}</div>${lang}<div class="ib">${I.gear}</div></div>`;
+const states = [['DE + EN',1,1],['DE',1,0],['EN',0,1]];
+put('lg-now', states.map(([t]) => row(`<span class="lang">${t}</span>`)).join(''));
+document.querySelectorAll('#lg-now .lang').forEach(el => el.insertAdjacentHTML('beforeend', `<span class="wlabel">${Math.round(el.getBoundingClientRect().width)} dp</span>`));
+put('lg-1', states.map(([t]) => row(`<span class="lg1">${t.replace(/ /g,'')}</span>`)).join(''));
+put('lg-2', states.map(([t,de,en]) => row(`<span class="lg2"><span class="${de?'':'off'}">DE</span><span class="${en?'':'off'}">EN</span></span>`)).join(''));
+put('lg-3', states.map(([t,de,en]) => row(`<span class="lg3">${I.globe}${de&&en?'':`<em>${de?'DE':'EN'}</em>`}</span>`)).join(''));
+</script>
+</body></html>
