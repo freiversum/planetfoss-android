@@ -84,4 +84,40 @@ class LatestTest {
         assertNull(Latest.otherLanguageOnly(nova("q", true, langs = listOf("en", "de")), ContentLang.DE))
         assertEquals("de", Latest.otherLanguageOnly(nova("r", true, langs = listOf("de")), ContentLang.EN))
     }
+
+    @Test
+    fun timelineBundlesSupernovaAndCometAtTheirNewestPost() {
+        fun post(id: Long, at: String, topic: String? = null) =
+            item(id, "de").copy(publishedAt = Instant.parse(at), topic = topic?.let { net.planetfoss.core.api.TopicRef(it, it) })
+        val novaPost = post(20, "2026-12-06T09:30:00Z", "linux-7-3")
+        val nova = Supernova("n", "linux-7-3", "Linux 7.3", Instant.parse("2026-12-06T05:00:00Z"), Instant.parse("2026-12-06T05:00:00Z"), "u",
+            burning = true, reports = listOf(novaPost, post(21, "2026-12-06T06:00:00Z", "linux-7-3")))
+        val comet = Comet("fedora-45", "Fedora 45", "u", Instant.parse("2026-12-06T03:00:00Z"), Instant.parse("2026-12-06T08:00:00Z"),
+            reports = listOf(post(30, "2026-12-06T08:00:00Z", "fedora-45")))
+        val stream = listOf(
+            post(1, "2026-12-06T10:00:00Z"), novaPost, post(2, "2026-12-06T09:00:00Z"),
+            post(30, "2026-12-06T08:00:00Z", "fedora-45"), post(3, "2026-12-05T22:00:00Z"),
+        )
+        val tl = Latest.timeline(stream, listOf(nova), listOf(comet), since = Instant.parse("2026-12-06T08:30:00Z").toEpochMilli())
+        val shape = tl.map {
+            when (it) {
+                is Latest.Entry.Day -> "day ${it.date}"
+                is Latest.Entry.Post -> "post ${it.item.id}"
+                is Latest.Entry.Nova -> "nova ${it.at}"
+                is Latest.Entry.Rising -> "comet ${it.at}"
+                Latest.Entry.NewSince -> "new"
+            }
+        }
+        assertEquals(
+            listOf(
+                "day 2026-12-06", "post 1", "nova 2026-12-06T09:30:00Z", "post 2",
+                // the comet is no post: the new-since line stands before the first older post, which is on the next day
+                "comet 2026-12-06T08:00:00Z", "new", "day 2026-12-05", "post 3",
+            ),
+            shape,
+        )
+        // without a last visit no line; a comet that also burns stands only as the supernova
+        assertTrue(Latest.timeline(stream, listOf(nova), listOf(comet.copy(key = "linux-7-3"))).none { it is Latest.Entry.NewSince || it is Latest.Entry.Rising })
+    }
 }
+

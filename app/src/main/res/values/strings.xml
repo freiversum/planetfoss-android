@@ -693,4 +693,10 @@
     <string name="widget_preview_plus_4" translatable="false">+4</string>
     <string name="widget_preview_plus_2" translatable="false">+2</string>
     <string name="widget_preview_none" translatable="false">–</string>
+    <string name="view_front">Front page</string>
+    <string name="view_grid">Grid</string>
+    <string name="view_timeline">Timeline</string>
+    <string name="tl_today">Today</string>
+    <string name="tl_yesterday">Yesterday</string>
+    <string name="tl_ignited">ignited %1$s</string>
 </resources>

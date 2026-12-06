@@ -679,4 +679,10 @@
     <string name="widget_preview_nova">✦  Supernova · 12 Quellen</string>
     <string name="widget_preview_comet">☄  Komet · 5 Quellen</string>
     <string name="widget_preview_releases">⬆  3 neue Versionen</string>
+    <string name="view_front">Titelseite</string>
+    <string name="view_grid">Raster</string>
+    <string name="view_timeline">Zeitstrahl</string>
+    <string name="tl_today">Heute</string>
+    <string name="tl_yesterday">Gestern</string>
+    <string name="tl_ignited">gezündet %1$s</string>
 </resources>

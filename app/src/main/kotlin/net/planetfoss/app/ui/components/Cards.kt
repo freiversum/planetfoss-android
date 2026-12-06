@@ -380,7 +380,7 @@ private fun SourceLine(item: Item, time: String, stars: Int = item.stars) {
 @Composable
 fun NewMark(modifier: Modifier = Modifier) {
     Surface(color = LocalPlanetColors.current.aurora, contentColor = Color.White, shape = CircleShape, modifier = modifier.clearAndSetSemantics { }) {
-        Text(stringResource(R.string.new_mark).uppercase(), style = MetaStyle.copy(fontSize = 10.sp, fontWeight = FontWeight.Bold),
+        Text(stringResource(R.string.new_mark), style = MetaStyle.copy(fontSize = 11.sp, fontWeight = FontWeight.Bold),
             modifier = Modifier.padding(horizontal = 6.dp))
     }
 }
@@ -660,29 +660,29 @@ internal fun DrawScope.novaSky() {
     }
 }
 
-/** “☄ COMET” in the website's comet gradient; TalkBack reads the word. */
+/** “☄ Comet” in the website's comet gradient; TalkBack reads the word. */
 @Composable
 internal fun CometBadge() {
     val planet = LocalPlanetColors.current
     val cometWord = stringResource(R.string.comet_badge)
     Text(
-        "☄ " + cometWord.uppercase(),
-        style = NovaMono.copy(fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.3.sp),
+        "☄ " + cometWord,
+        style = NovaMono.copy(fontSize = 12.sp, fontWeight = FontWeight.Bold),
         color = planet.onSupernova,
         modifier = Modifier.clip(CircleShape).background(Brush.horizontalGradient(listOf(Color(0xFFFFE9A8), planet.supernova)))
             .padding(horizontal = 10.dp, vertical = 5.dp).clearAndSetSemantics { contentDescription = cometWord },
     )
 }
 
-/** Status badge in the website's burst gradient: “✦ SUPERNOVA” while burning, “✧ AFTERGLOW” after. */
+/** Status badge in the website's burst gradient: “✦ Supernova” while burning, “✧ Afterglow” after (sentence case as the website since 2.0). */
 @Composable
 internal fun NovaBurst(burning: Boolean) {
     val planet = LocalPlanetColors.current
     val colors = if (burning) listOf(Color(0xFFFFE08A), planet.supernova, NovaOrange) else listOf(Color(0xFFFFD9B8), Color(0xFFFFB27A), NovaOrange)
     val word = stringResource(if (burning) R.string.supernova_badge else R.string.supernova_afterglow)
     Text(
-        (if (burning) "✦ " else "✧ ") + word.uppercase(),
-        style = NovaMono.copy(fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.3.sp),
+        (if (burning) "✦ " else "✧ ") + word,
+        style = NovaMono.copy(fontSize = 12.sp, fontWeight = FontWeight.Bold),
         color = planet.onSupernova,
         // TalkBack reads the word, not the star sign and spelled-out capitals
         modifier = Modifier.clip(CircleShape).background(Brush.horizontalGradient(colors)).padding(horizontal = 10.dp, vertical = 5.dp)
@@ -811,7 +811,7 @@ internal fun SourceMotif(item: Item, modifier: Modifier = Modifier, compact: Boo
             Text(item.source.name, style = if (large) MaterialTheme.typography.headlineSmall else MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = Color.White,
                 maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
             item.categories.firstOrNull()?.let {
-                Text(it.name.uppercase(), style = MetaStyle.copy(fontSize = 10.sp, letterSpacing = 1.sp), fontWeight = FontWeight.Bold,
+                Text(it.name, style = MetaStyle.copy(fontSize = 11.sp), fontWeight = FontWeight.Bold,
                     color = Color.White.copy(alpha = 0.85f), maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }

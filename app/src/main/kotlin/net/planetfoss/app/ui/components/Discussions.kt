@@ -79,9 +79,8 @@ fun DiscussionRow(list: List<Discussion>, modifier: Modifier = Modifier) {
     val actions = LocalItemActions.current
     FlowRow(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Space.s), verticalArrangement = Arrangement.spacedBy(Space.s)) {
         Text(
-            stringResource(R.string.disc_on).uppercase(),
-            style = MetaStyle.copy(fontSize = 11.sp, letterSpacing = 0.8.sp),
-            fontWeight = FontWeight.Bold,
+            stringResource(R.string.disc_on),
+            style = MaterialTheme.typography.labelLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.align(Alignment.CenterVertically),
         )

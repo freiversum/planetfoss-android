@@ -203,3 +203,11 @@
 ## GitHub presentation
 
 - [ ] Social preview image with the next update: a screenshot or a designed card of the app, 1280×640 PNG (2:1), under 1 MB, keep text and key content in the centre with ~40 px margin. Keep the source in the repo (`docs/social-preview.png`). Upload by hand under *Settings* | *General* | *Social preview* (there is no API for it). GitHub shows it on topic pages (github.com/topics/…), in Explore, and as the link card on Mastodon, Bluesky and in chats.
+
+## Website 2.0 in the app (2026-12-06)
+- [x] Latest: switch Front page · Grid · Timeline (kept in the settings), timeline with supernova and comet blocks
+- [x] Rubric colours 2.0, labels in sentence case, cut "hidden" note fixed
+- [ ] Timeline compass (posts per hour, jump, rubric filter) as on the website – on the phone a bar at the bottom (Jump · Filter · Happening now)
+- [ ] Check supernova and comet blocks on the phone once something burns (unit-tested, not yet seen live)
+- [ ] Release only together with or after the website 2.0 going live (same palette and views on both)
+

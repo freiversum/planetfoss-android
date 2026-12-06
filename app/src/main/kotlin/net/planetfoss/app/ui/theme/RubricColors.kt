@@ -5,20 +5,20 @@ package net.planetfoss.app.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-/** Rubric colours of the website (site.css `.rbg-<slug>`); unknown rubrics get the outline colour. */
+/** Rubric colours of the website 2.0 (site.css `:root[data-v2] .rbg-<slug>`); unknown rubrics get the outline colour. */
 fun rubricColor(slug: String): Color? = when (slug) {
-    "desktop" -> Color(0xFF5F60E0)
-    "apps" -> Color(0xFF0071E0)
-    "dev" -> Color(0xFF8B50CF)
-    "ki" -> Color(0xFFA941B0)
-    "distros" -> Color(0xFF008375)
-    "selfhosting" -> Color(0xFF00818D)
-    "how-to" -> Color(0xFF2A835B)
-    "security-privacy" -> Color(0xFFC43F3E)
-    "politik" -> Color(0xFFC04A00)
-    "kernel" -> Color(0xFFC23D61)
-    "hardware" -> Color(0xFF9A6A00)
-    "gaming" -> Color(0xFF43813D)
-    "community" -> Color(0xFFA56217)
+    "desktop" -> Color(0xFF2B5FD9)
+    "apps" -> Color(0xFF0A6F92)
+    "dev" -> Color(0xFF4F5A82)
+    "ki" -> Color(0xFF8B3DC9)
+    "distros" -> Color(0xFF4B3FCF)
+    "selfhosting" -> Color(0xFF00766A)
+    "how-to" -> Color(0xFF3A7520)
+    "security-privacy" -> Color(0xFFC2283A)
+    "politik" -> Color(0xFF8E4B2C)
+    "kernel" -> Color(0xFFC2410C)
+    "hardware" -> Color(0xFF8A6100)
+    "gaming" -> Color(0xFFB02E8A)
+    "community" -> Color(0xFF5E6B1F)
     else -> null
 }

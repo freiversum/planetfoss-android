@@ -40,6 +40,8 @@ data class Settings(
     val articlesBeside: Boolean = true,
     /** Comets (rising topics) between the supernovas of the Supernovas tab. */
     val showComets: Boolean = true,
+    /** How Latest shows its posts (website 2.0): front page, grid of equal cards or timeline. */
+    val homeView: HomeView = HomeView.FRONT,
     /**
      * Opt-in: report opened articles and seen sponsor cards to planetfoss.net for the sources' reach
      * (anonymous daily totals). Off by default – without it the app reports nothing about what you read.
@@ -99,6 +101,9 @@ data class Hidden(val kind: String, val slug: String, val name: String) {
 /** The app's design: follow the system, or always light or dark (the website's toggle). */
 enum class ThemeMode { SYSTEM, LIGHT, DARK }
 
+/** Latest as on the website 2.0 (Titelseite · Raster · Zeitstrahl): front page, a grid of equal cards, or the timeline. */
+enum class HomeView { FRONT, GRID, TIMELINE }
+
 /** Where articles open: the app's own WebView, a Custom Tab of the default browser, or an app the user picks. */
 enum class BrowserMode { INTERNAL, CUSTOM_TAB, CHOOSER }
 
@@ -117,6 +122,7 @@ class SettingsRepository @Inject constructor(private val store: DataStore<Prefer
                 browserJavaScript = it[BROWSER_JS] ?: true,
                 articlesBeside = it[ARTICLES_BESIDE] ?: true,
                 showComets = it[SHOW_COMETS] ?: true,
+                homeView = HomeView.entries.firstOrNull { v -> v.name == it[HOME_VIEW] } ?: HomeView.FRONT,
                 countReach = it[COUNT_REACH] ?: false,
                 theme = ThemeMode.entries.firstOrNull { m -> m.name == it[THEME] } ?: ThemeMode.SYSTEM,
                 introClosed = it[INTRO_CLOSED] ?: false,
@@ -179,6 +185,10 @@ class SettingsRepository @Inject constructor(private val store: DataStore<Prefer
         store.edit { it[COUNT_REACH] = on }
     }
 
+    suspend fun setHomeView(view: HomeView) {
+        store.edit { it[HOME_VIEW] = view.name }
+    }
+
     suspend fun setShowComets(on: Boolean) {
         store.edit { it[SHOW_COMETS] = on }
     }
@@ -227,6 +237,7 @@ class SettingsRepository @Inject constructor(private val store: DataStore<Prefer
 
     private companion object {
         val CONTENT_LANG = stringPreferencesKey("content_lang")
+        val HOME_VIEW = stringPreferencesKey("home_view")
         val NOVA_NOTIFY = booleanPreferencesKey("nova_notify")
         val NOVA_INTERVAL = intPreferencesKey("nova_interval")
         val NOVA_BASELINE = booleanPreferencesKey("nova_baseline")

@@ -3,6 +3,8 @@
 
 package net.planetfoss.app.ui.list
 
+import androidx.compose.foundation.clickable
+import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -122,6 +124,7 @@ fun ItemListScreen(
     vm: ItemListViewModel = hiltViewModel(),
 ) {
     val ui by vm.state.collectAsStateWithLifecycle()
+    val homeView by vm.homeView.collectAsStateWithLifecycle()
     val lang by vm.lang.collectAsStateWithLifecycle()
     val introOpen by vm.introOpen.collectAsStateWithLifecycle()
     val blocked by vm.blockedAccounts.collectAsStateWithLifecycle()
@@ -170,6 +173,10 @@ fun ItemListScreen(
                 val support = source?.support?.takeIf { UrlPolicy.isWebUrl(it.url) }
                 val actions = LocalItemActions.current
                 val home = vm.target == ListTarget.Home
+                // website 2.0: front page, grid or timeline (beside the detail pane always the front page with the situation there)
+                val view = if (home && !novasBeside) homeView else net.planetfoss.app.data.prefs.HomeView.FRONT
+                val timelineView = view == net.planetfoss.app.data.prefs.HomeView.TIMELINE
+                val gridView = view == net.planetfoss.app.data.prefs.HomeView.GRID
                 // Latest (docs/09-latest-tab.md): burning supernovas on top, then “Rising” – comets first, then the orbit topics
                 val burning = ui.burning.takeIf { home && !novasBeside }.orEmpty()
                 // without what burns – on top or, beside the detail pane, in the situation there
@@ -201,8 +208,12 @@ fun ItemListScreen(
                     if (introOpen) item(key = "intro", span = StaggeredGridItemSpan.FullLine) {
                         IntroHint(onHelp = { vm.closeIntro(); onHelp() }, onClose = vm::closeIntro)
                     }
+                    if (home && !novasBeside) item(key = "view-switch", span = StaggeredGridItemSpan.FullLine) {
+                        HomeViewSwitch(view, vm::setHomeView)
+                    }
                     // D-L4: the newest burning supernova in full, further ones compact
-                    burning.forEachIndexed { i, n ->
+                    // in the timeline the supernova and the comets stand on the axis, not on top
+                    if (!timelineView) burning.forEachIndexed { i, n ->
                         item(key = "nova-" + n.key, span = StaggeredGridItemSpan.FullLine) {
                             NovaCard(
                                 n, onOpen = { actions.openFrom(it, "supernova") }, onAll = { actions.topic(TopicRef(n.key, n.label, true)) }, compact = i > 0,
@@ -214,7 +225,7 @@ fun ItemListScreen(
                             )
                         }
                     }
-                    rising?.let { r -> item(key = "rising", span = StaggeredGridItemSpan.FullLine) { OrbitRow(r, actions.topic, onTopics, title = stringResource(R.string.rising)) } }
+                    rising?.takeIf { !timelineView }?.let { r -> item(key = "rising", span = StaggeredGridItemSpan.FullLine) { OrbitRow(r, actions.topic, onTopics, title = stringResource(R.string.rising)) } }
                     // the logbook card carries last week's review beside it (Monday to Wednesday); without the card the review stands alone
                     val logbook = ui.logbook
                     // beside the detail pane the logbook and the weekly review stand in the situation there
@@ -248,8 +259,12 @@ fun ItemListScreen(
                     // a bundle's reports are equals, oldest first: no lead card
                     leadFirst = vm.target !is ListTarget.Bundle,
                     emptyText = stringResource(if (vm.target == ListTarget.Starred) R.string.starred_empty else R.string.empty_home),
-                    starred = ui.starred, onAllStarred = onStarred,
-                    front = ui.front.takeIf { vm.target == ListTarget.Home }, onVideos = onVideos, onRubric = actions.rubric,
+                    // grid and timeline: posts only, without the front page's rails (website 2.0)
+                    starred = if (view == net.planetfoss.app.data.prefs.HomeView.FRONT) ui.starred else emptyList(), onAllStarred = onStarred,
+                    front = ui.front.takeIf { vm.target == ListTarget.Home }?.let { f -> if (gridView) f.copy(projects = emptyList(), videos = emptyList(), rubrics = emptyList()) else f },
+                    onVideos = onVideos, onRubric = actions.rubric,
+                    allLarge = gridView,
+                    timeline = if (timelineView) Latest.timeline(state.items, ui.burning, ui.comets, newSince) else null,
                     header = header,
                     // a supernova's story first, then the rest of the topic – as on the website's topic page
                     storyIds = head?.story.orEmpty().toSet(), restTitle = head?.let { stringResource(R.string.topic_also_about, it.label) },
@@ -307,6 +322,10 @@ fun ItemListContent(
     /** Latest: supernovas of the week that no longer burn, as a chip row after the read line. */
     weekSky: List<net.planetfoss.core.api.Supernova> = emptyList(),
     onSky: () -> Unit = {},
+    /** Latest as grid (website 2.0): every post as the large card with its image across. */
+    allLarge: Boolean = false,
+    /** Latest as timeline (website 2.0): these entries instead of the posts, in one column. */
+    timeline: List<Latest.Entry>? = null,
 ) {
     val newSince = net.planetfoss.app.ui.components.LocalNewSince.current
     when {
@@ -321,7 +340,7 @@ fun ItemListContent(
             BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
                 val two = maxWidth >= net.planetfoss.app.ui.theme.TwoColumnsFrom
                 LazyVerticalStaggeredGrid(
-                    columns = StaggeredGridCells.Fixed(if (two) 2 else 1),
+                    columns = StaggeredGridCells.Fixed(if (two && timeline == null) 2 else 1),
                     state = listState,
                     contentPadding = PaddingValues(Space.l),
                     verticalItemSpacing = Space.m,
@@ -329,12 +348,24 @@ fun ItemListContent(
                     modifier = Modifier.fillMaxHeight().widthIn(max = (if (two) net.planetfoss.app.ui.theme.WideMaxWidth else ContentMaxWidth) + Space.l * 2),
                 ) {
                     header?.invoke(this)
+                    if (timeline != null) {
+                        // the sponsor card after the eighth post, as on the website's timeline (“Anzeige” without a time)
+                        var posts = 0
+                        timeline.forEachIndexed { i, e ->
+                            item(key = "tl-" + i + "-" + e.hashCode(), contentType = e::class.simpleName) { TimelineEntry(e) }
+                            if (e is Latest.Entry.Post && ++posts == 8) ad?.let { a -> item(key = "ad-${a.id}", contentType = "ad") { AdCard(a, onSeen = onAdSeen) } }
+                        }
+                        if (state.loadingMore) item(key = "more", contentType = "more") {
+                            Box(Modifier.fillMaxWidth().padding(Space.l), contentAlignment = Alignment.Center) { LoadingIndicator() }
+                        }
+                        return@LazyVerticalStaggeredGrid
+                    }
                     // the front page on top, as the website's start page: lead story by weight and three side stories,
                     // then “Latest” in time order without those four
                     val frontIds = front?.takeIf { it.lead != null }?.let { f -> (listOfNotNull(f.lead) + f.side).map { it.id }.toSet() }.orEmpty()
                     if (front?.lead != null) {
                         item(key = "front-lead", contentType = "lead") { ItemCard(front.lead!!, lead = true) }
-                        items(front.side, key = { "front-" + it.id }, contentType = { "item" }) { ItemCard(it) }
+                        items(front.side, key = { "front-" + it.id }, contentType = { if (allLarge) "lead" else "item" }) { ItemCard(it, lead = allLarge) }
                         item(key = "latest-h", contentType = "heading", span = StaggeredGridItemSpan.FullLine) { LatestHeading() }
                     }
                     val shown = if (frontIds.isEmpty()) state.items else state.items.filter { it.id !in frontIds }
@@ -373,8 +404,8 @@ fun ItemListContent(
                     var from = 0
                     (extras.keys + shown.size).forEach { until ->
                         // animateItem: a post that is unsaved or arrives on refresh slides instead of jumping
-                        items(shown.subList(from, until), key = { it.id }, contentType = { if (it.id == lead) "lead" else "item" }) { item ->
-                            ItemCard(item, modifier = Modifier.animateItem(), lead = item.id == lead)
+                        items(shown.subList(from, until), key = { it.id }, contentType = { if (allLarge || it.id == lead) "lead" else "item" }) { item ->
+                            ItemCard(item, modifier = Modifier.animateItem(), lead = allLarge || item.id == lead)
                         }
                         val key = extras[until]
                         when {
@@ -538,12 +569,14 @@ private fun HideButton(vm: ItemListViewModel, title: String) {
 /** Posts of hidden sources or rubrics are left out of this list – said once on top, with the way to undo it. */
 @Composable
 private fun HiddenNote(count: Int, onSettings: () -> Unit) {
-    androidx.compose.material3.TextButton(onClick = onSettings, contentPadding = PaddingValues(horizontal = 0.dp)) {
-        Text(
-            androidx.compose.ui.res.pluralStringResource(R.plurals.hidden_note, count, count),
-            style = androidx.compose.material3.MaterialTheme.typography.labelLarge,
-        )
-    }
+    // a plain clickable text, start-aligned: a TextButton centred the two lines and cut them at both edges (Pixel 10, 6.12.)
+    Text(
+        androidx.compose.ui.res.pluralStringResource(R.plurals.hidden_note, count, count),
+        style = androidx.compose.material3.MaterialTheme.typography.labelLarge,
+        color = androidx.compose.material3.MaterialTheme.colorScheme.primary,
+        modifier = Modifier.fillMaxWidth().clip(androidx.compose.foundation.shape.RoundedCornerShape(8.dp))
+            .clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onSettings).padding(vertical = Space.s),
+    )
 }
 
 /** Head of a bundle: how many sources report – and in which language, like the website's bundle page. */

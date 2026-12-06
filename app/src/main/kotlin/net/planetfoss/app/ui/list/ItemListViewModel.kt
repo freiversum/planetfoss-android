@@ -192,6 +192,14 @@ class ItemListViewModel @Inject constructor(
     fun closeIntro() {
         viewModelScope.launch { settings.closeIntro() }
     }
+
+    /** Latest: front page, grid or timeline (website 2.0), kept in the settings like the website keeps it in the browser. */
+    val homeView: StateFlow<net.planetfoss.app.data.prefs.HomeView> = settings.settings.map { it.homeView }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, net.planetfoss.app.data.prefs.HomeView.FRONT)
+
+    fun setHomeView(view: net.planetfoss.app.data.prefs.HomeView) {
+        viewModelScope.launch { settings.setHomeView(view) }
+    }
     private var job: Job? = null
 
     /** Seeds the dice of this screen's sponsor card; new on every pull to refresh, so a screen keeps its card while it is open. */

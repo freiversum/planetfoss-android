@@ -137,9 +137,8 @@ fun OrbitRow(topics: List<OrbitTopic>, onTopic: (TopicRef) -> Unit, onAll: () ->
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.s)) {
             LiveDot(planet.aurora)
             Text(
-                title.uppercase(),
-                style = MetaStyle.copy(fontSize = 11.sp, letterSpacing = 0.8.sp),
-                fontWeight = FontWeight.Bold,
+                title,
+                style = MaterialTheme.typography.titleSmall,
                 color = planet.aurora,
                 modifier = Modifier.weight(1f).semantics { heading() },
             )

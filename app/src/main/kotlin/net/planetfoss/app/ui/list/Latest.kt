@@ -69,6 +69,47 @@ object Latest {
         return out
     }
 
+    /** One line of the timeline (website 2.0, Zeitstrahl): a day head, a post, a supernova or comet block, or the new-since line. */
+    sealed interface Entry {
+        data class Day(val date: LocalDate) : Entry
+        data class Post(val item: Item) : Entry
+        data class Nova(val nova: Supernova, val at: Instant) : Entry
+        data class Rising(val comet: Comet, val at: Instant) : Entry
+        data object NewSince : Entry
+    }
+
+    /**
+     * The timeline: newest first; a burning supernova and a comet are one block each at the time of their newest post
+     * (website 2.0, decided 6.12.2026), their posts do not stand again on their own. Day heads where the Berlin date changes;
+     * the new-since line before the first post not newer than [since] – only when something newer stands above it.
+     */
+    fun timeline(items: List<Item>, burning: List<Supernova>, comets: List<Comet>, since: Long? = null): List<Entry> {
+        val novaKeys = burning.map { it.key }.toSet()
+        val novaIds = burning.flatMap { n -> n.reports.map { it.id } }.toSet()
+        val rising = comets.filter { it.key !in novaKeys }
+        val cometKeys = rising.map { it.key }.toSet()
+        val cometIds = rising.flatMap { c -> c.reports.map { it.id } }.toSet()
+        val blocks = burning.map { n -> Entry.Nova(n, n.reports.maxOfOrNull { it.publishedAt } ?: n.ignitedAt) } +
+            rising.map { c -> Entry.Rising(c, c.reports.maxOfOrNull { it.publishedAt } ?: c.lastAt) }
+        val posts = items.filter { it.topic?.key !in novaKeys && it.topic?.key !in cometKeys && it.id !in novaIds && it.id !in cometIds }
+            .map { it.publishedAt to (Entry.Post(it) as Entry) }
+        val timed = (posts + blocks.map { b -> (if (b is Entry.Nova) b.at else (b as Entry.Rising).at) to b })
+            .sortedByDescending { it.first }
+        val out = mutableListOf<Entry>()
+        var day: LocalDate? = null
+        var newDone = since == null
+        timed.forEachIndexed { i, (at, e) ->
+            if (!newDone && e is Entry.Post && at.toEpochMilli() <= since!!) {
+                newDone = true
+                if (i > 0) out += Entry.NewSince
+            }
+            val d = at.atZone(Berlin).toLocalDate()
+            if (d != day) { day = d; out += Entry.Day(d) }
+            out += e
+        }
+        return out
+    }
+
     /**
      * D-L2: a supernova without a report in the chosen content language still shows, with a note. Returns the language
      * the reports are in ("en" or "de") when none is in [lang]; null when there is nothing to say.

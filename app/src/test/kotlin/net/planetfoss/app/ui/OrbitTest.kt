@@ -39,7 +39,7 @@ class OrbitTest {
     @Test
     fun aCometIsMarkedAndOpensItsTopic() {
         show(OrbitTopic("gnome-52", "GNOME 52", status = "komet"), OrbitTopic("rust", "Rust"))
-        compose.onNodeWithText("IM ORBIT").assertIsDisplayed()
+        compose.onNodeWithText("Im Orbit").assertIsDisplayed()   // sentence case since the website 2.0
         // TalkBack hears the word, not just the ☄
         compose.onNodeWithText("☄ GNOME 52").assert(state("Komet")).performClick()
         assertEquals(listOf(TopicRef("gnome-52", "GNOME 52", false)), opened)

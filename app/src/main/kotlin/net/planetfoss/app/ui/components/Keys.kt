@@ -191,7 +191,7 @@ fun KeysDialog(onDismiss: () -> Unit) {
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(Space.s)) {
                 groups.forEach { (title, lines) ->
-                    Text(stringResource(title).uppercase(), style = MetaStyle, fontWeight = FontWeight.Bold,
+                    Text(stringResource(title), style = MaterialTheme.typography.titleSmall,
                         color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(top = Space.s).semantics { heading() })
                     lines.forEachIndexed { i, l ->
                         if (i > 0) HorizontalDivider()
