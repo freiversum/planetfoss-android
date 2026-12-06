@@ -241,6 +241,18 @@ CurrentVersionCode: 231
   nothing about the "Nearby devices" permission. Google approved and published it the same day. Data safety: see the
   last section.
 
+## Release 0.7.0 (2026-12-06, GitHub, F-Droid, Google Play)
+
+Latest as on planetfoss.net 2.0 (front page or grid in the settings, timeline from the top-bar icon), coach marks,
+globe language button. Released the same day planetfoss.net 2.0 went live. Release commit and tag with
+`tools/release-commit.sh 0.7.0` (versionCode 242), built from the tag on tinytin (`werkbank gradle planetfoss-android
+--release :core:test :app:testDebugUnitTest :app:lintRelease :app:assembleRelease :app:bundleRelease`), certificate
+checked with `apksigner`. APK `dist/planetfoss-0.7.0.apk` (SHA-256
+`155a03fb7ac5d018982319a751d60ff683727201234c6f703cda7475812fb82f`) on the GitHub releases page; F-Droid picks up the
+tag. Bundle `dist/planetfoss-0.7.0.aab` (SHA-256 `569a4727a02d0a65da68af188758ef9117ff06518a4331289350165a094cb313`)
+for Google Play, uploaded by Christoph. The signed release APK was not installed on a device; the debug builds of the
+same code ran in the emulator and on the Pixel 10.
+
 ## Release 0.6.7 (2026-12-01, GitHub and F-Droid)
 
 Released the day the F-Droid merge request was opened (https://gitlab.com/fdroid/fdroiddata/-/merge_requests/60052),
