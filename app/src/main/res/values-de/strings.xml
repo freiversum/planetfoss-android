@@ -108,6 +108,7 @@
     <string name="settings_follows">Gefolgt</string>
     <string name="follow_kind_topic">Thema</string>
     <string name="follow_kind_source">Quelle</string>
+    <string name="follow_kind_event">Terminreihe</string>
     <string name="bundle_all">Alle Berichte als Karten</string>
     <string name="mastodon">PlanetFOSS auf Mastodon</string>
     <string name="kind_verlag">Verlage</string>
@@ -488,7 +489,7 @@
     <string name="follow_level_all">Jeder neue Beitrag</string>
     <string name="follow_level_all_text">Gesammelt, höchstens eine Meldung je Prüfung</string>
     <string name="radar_empty_title">Du folgst noch nichts</string>
-    <string name="radar_empty_text">Tippe bei einem Thema oder einer Quelle auf die Glocke. Radar zeigt dann, was dort neu ist. Wer folgt, wird bei neuen Beiträgen auch benachrichtigt.</string>
+    <string name="radar_empty_text">Tippe bei einem Thema, einer Quelle oder einer Terminreihe auf die Glocke. Radar zeigt dann, was dort neu ist. Bei Themen und Quellen kommt auch eine Benachrichtigung.</string>
     <string name="radar_hints">Gerade im Himmel</string>
     <!-- Widgets -->
     <string name="widget_logbook_name">PlanetFOSS-Logbuch</string>
@@ -699,27 +700,26 @@
 
     <!-- Termine (Website: /termine/) -->
     <string name="events_title">Termine</string>
-    <string name="events_hint">Konferenzen und Linux-Tage mit ihren Terminen</string>
+    <string name="events_hint">Konferenzen und Linux-Tage</string>
     <string name="events_region_all">Alle</string>
     <string name="events_region_dach">DACH</string>
     <string name="events_region_europe">Europa</string>
     <string name="events_region_world">Welt</string>
     <string name="events_region_online">Online</string>
-    <string name="events_none">Keine Termine in dieser Region.</string>
+    <string name="events_none">Keine Termine in dieser Region</string>
     <string name="events_open">Termin noch nicht bekannt</string>
-    <string name="events_usual">Üblicherweise %1$s</string>
+    <string name="events_usual">Meist %1$s</string>
     <string name="events_cancelled">Abgesagt</string>
     <string name="events_next">Nächster Termin</string>
-    <string name="events_no_date">Noch kein Termin bekannt</string>
     <plurals name="events_in_days">
         <item quantity="one">in %d Tag</item>
         <item quantity="other">in %d Tagen</item>
     </plurals>
-    <string name="events_add_calendar">Zum Kalender hinzufügen</string>
+    <string name="events_add_calendar">Zum Kalender</string>
     <string name="events_website">Webseite</string>
-    <string name="events_signals">Auf dem Weg zum Termin</string>
+    <string name="events_signals">Neuigkeiten zum Termin</string>
     <string name="events_signal_cfp">Call for Papers</string>
-    <string name="events_signal_date">Termin vormerken</string>
+    <string name="events_signal_date">Termin angekündigt</string>
     <string name="events_signal_reg">Anmeldung</string>
     <string name="events_signal_program">Programm</string>
     <string name="events_signal_cancel">Abgesagt</string>
@@ -727,8 +727,8 @@
     <string name="events_posts">Beiträge</string>
     <string name="events_videos">Videos</string>
     <string name="events_past">Vergangene Termine</string>
-    <string name="events_near">Zur gleichen Zeit</string>
-    <string name="events_no_calendar">Keine Kalender-App gefunden.</string>
+    <string name="events_near">Weitere Termine in der Region</string>
+    <string name="events_no_calendar">Keine Kalender-App gefunden</string>
     <string name="events_follow">Folgen</string>
     <string name="events_unfollow">Nicht mehr folgen</string>
     <string name="radar_events">Termine</string>

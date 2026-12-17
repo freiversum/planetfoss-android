@@ -110,6 +110,7 @@
     <string name="settings_follows">Following</string>
     <string name="follow_kind_topic">Topic</string>
     <string name="follow_kind_source">Source</string>
+    <string name="follow_kind_event">Event series</string>
     <string name="bundle_all">All reports as cards</string>
     <string name="mastodon">PlanetFOSS on Mastodon</string>
     <string name="kind_verlag">Publishers</string>
@@ -496,7 +497,7 @@
     <string name="follow_level_all">Every new post</string>
     <string name="follow_level_all_text">Collected, at most one notification per check</string>
     <string name="radar_empty_title">You don\'t follow anything yet</string>
-    <string name="radar_empty_text">Tap the bell on a topic or a source. Radar then shows what is new there. Following also notifies you of new posts.</string>
+    <string name="radar_empty_text">Tap the bell on a topic, a source or an event series. Radar then shows what is new there. Topics and sources also notify you of new posts.</string>
     <string name="radar_hints">In the sky right now</string>
     <!-- Widgets -->
     <string name="widget_logbook_name">PlanetFOSS logbook</string>
@@ -713,27 +714,26 @@
 
     <!-- Events (website: /termine/) -->
     <string name="events_title">Events</string>
-    <string name="events_hint">Conferences and Linux days with their dates</string>
+    <string name="events_hint">Conferences and Linux days</string>
     <string name="events_region_all">All</string>
     <string name="events_region_dach">DACH</string>
     <string name="events_region_europe">Europe</string>
     <string name="events_region_world">World</string>
     <string name="events_region_online">Online</string>
-    <string name="events_none">No dates in this region.</string>
+    <string name="events_none">No dates in this region</string>
     <string name="events_open">Date not announced yet</string>
     <string name="events_usual">Usually %1$s</string>
     <string name="events_cancelled">Cancelled</string>
     <string name="events_next">Next date</string>
-    <string name="events_no_date">No date announced yet</string>
     <plurals name="events_in_days">
         <item quantity="one">in %d day</item>
         <item quantity="other">in %d days</item>
     </plurals>
     <string name="events_add_calendar">Add to calendar</string>
     <string name="events_website">Website</string>
-    <string name="events_signals">On the way to the date</string>
+    <string name="events_signals">Updates for this date</string>
     <string name="events_signal_cfp">Call for papers</string>
-    <string name="events_signal_date">Save the date</string>
+    <string name="events_signal_date">Date announced</string>
     <string name="events_signal_reg">Registration</string>
     <string name="events_signal_program">Programme</string>
     <string name="events_signal_cancel">Cancelled</string>
@@ -741,8 +741,8 @@
     <string name="events_posts">Posts</string>
     <string name="events_videos">Videos</string>
     <string name="events_past">Past dates</string>
-    <string name="events_near">Around the same time</string>
-    <string name="events_no_calendar">No calendar app found.</string>
+    <string name="events_near">More in this region</string>
+    <string name="events_no_calendar">No calendar app found</string>
     <string name="events_follow">Follow</string>
     <string name="events_unfollow">Unfollow</string>
     <string name="radar_events">Events</string>

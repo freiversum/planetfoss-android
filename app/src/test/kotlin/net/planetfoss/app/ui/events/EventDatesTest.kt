@@ -28,4 +28,11 @@ class EventDatesTest {
         assertEquals(2 * 86_400_000L, to - from)
         assertEquals(0L, from % 86_400_000L)
     }
+
+    @Test
+    fun dayBadgeIsDayAndShortMonth() {
+        assertEquals("30" to "Jan", dayBadge("2027-01-30", Locale.GERMANY))
+        assertEquals("1" to "Mär", dayBadge("2027-03-01", Locale.GERMANY))
+        assertEquals("27" to "Dec", dayBadge("2026-12-27", Locale.US))
+    }
 }

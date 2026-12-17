@@ -8,6 +8,15 @@ import android.content.Intent
 import android.provider.CalendarContract
 import android.widget.Toast
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Notifications
+import androidx.compose.material.icons.outlined.Notifications
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.TextButton
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -17,6 +26,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -34,6 +44,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -55,7 +68,7 @@ import kotlinx.coroutines.launch
 import net.planetfoss.app.R
 import net.planetfoss.app.data.FeedRepository
 import net.planetfoss.app.data.prefs.SettingsRepository
-import net.planetfoss.app.ui.components.ItemCard
+import net.planetfoss.app.ui.components.TimelineCard
 import net.planetfoss.app.ui.components.LocalItemActions
 import net.planetfoss.app.ui.directory.DirectoryScaffold
 import net.planetfoss.app.ui.directory.Loaded
@@ -113,6 +126,10 @@ class EventViewModel @Inject constructor(
     private val _state = MutableStateFlow(Loaded<EventPage>())
     val state: StateFlow<Loaded<EventPage>> = _state.asStateFlow()
 
+    /** The expected window of a series without a date, from the calendar (the series page does not carry it). */
+    private val _expected = MutableStateFlow<String?>(null)
+    val expected: StateFlow<String?> = _expected.asStateFlow()
+
     init { refresh() }
 
     fun refresh() {
@@ -120,6 +137,7 @@ class EventViewModel @Inject constructor(
             _state.update { it.copy(refreshing = true, error = null) }
             val r = runCatching { repo.eventOrCached(slug, settings.settings.first().contentLang) }
             _state.update { Loaded.of(r, it) }
+            _expected.value = runCatching { repo.eventsOrCached(null).value.open.firstOrNull { it.slug == slug }?.expected }.getOrNull()
         }
     }
 }
@@ -132,6 +150,11 @@ private fun whenWhere(e: EventRow): String {
     return if (e.place.isBlank()) dates else "$dates · ${e.place}"
 }
 
+/** What to say about a series without a date: the expected window, else the usual month, else that nothing is known. */
+@Composable
+internal fun openText(expected: String?, usual: String?): String =
+    expected ?: usual?.let { stringResource(R.string.events_usual, it) } ?: stringResource(R.string.events_open)
+
 /** The event calendar like the website's /termine/: by month, narrowed by region, then the series without a date yet. */
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
@@ -142,7 +165,7 @@ fun EventsScreen(onBack: () -> Unit, onEvent: (String) -> Unit, vm: EventsViewMo
     DirectoryScaffold(stringResource(R.string.events_title), onBack, state, vm::refresh) { data ->
         LazyColumn(contentPadding = PaddingValues(bottom = Space.l), horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxSize()) {
             item(key = "regions") {
-                FlowRow(Modifier.widthIn(max = ContentMaxWidth).fillMaxWidth().padding(horizontal = Space.l, vertical = Space.s), horizontalArrangement = Arrangement.spacedBy(Space.s)) {
+                Row(Modifier.widthIn(max = ContentMaxWidth).fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = Space.l, vertical = Space.s), horizontalArrangement = Arrangement.spacedBy(Space.s)) {
                     Regions.forEach { (key, label) -> FilterChip(selected = region == key, onClick = { vm.pick(key) }, label = { Text(stringResource(label)) }) }
                 }
             }
@@ -157,11 +180,12 @@ fun EventsScreen(onBack: () -> Unit, onEvent: (String) -> Unit, vm: EventsViewMo
                 items(rows, key = { it.slug + "-" + it.start }) { e -> EventRowItem(e) { onEvent(e.slug) } }
             }
             if (data.open.isNotEmpty()) {
-                item(key = "open-h") { SectionTitle(stringResource(R.string.events_open)) }
+                item(key = "open-h") { SectionTitle(stringResource(R.string.events_open) + " · " + data.open.size) }
                 items(data.open, key = { "o-" + it.slug }) { o ->
                     ListItem(
+                        leadingContent = { androidx.compose.foundation.layout.Spacer(Modifier.width(DateBlockWidth)) },
                         headlineContent = { Text(o.name) },
-                        supportingContent = (o.expected ?: o.usual?.let { stringResource(R.string.events_usual, it) })?.let { text -> { Text(text) } },
+                        supportingContent = { Text(openText(o.expected, o.usual), style = MetaStyle) },
                         modifier = Modifier.widthIn(max = ContentMaxWidth).clickable(role = Role.Button) { onEvent(o.slug) },
                     )
                 }
@@ -172,12 +196,22 @@ fun EventsScreen(onBack: () -> Unit, onEvent: (String) -> Unit, vm: EventsViewMo
 
 @Composable
 private fun EventRowItem(e: EventRow, onClick: () -> Unit) {
+    val locale = androidx.compose.ui.platform.LocalConfiguration.current.locales[0]
+    val (day, month) = dayBadge(e.start, locale)
     ListItem(
-        headlineContent = { Text(e.name, textDecoration = if (e.cancelled) TextDecoration.LineThrough else null, maxLines = 2, overflow = TextOverflow.Ellipsis) },
+        leadingContent = {
+            Column(Modifier.width(DateBlockWidth), horizontalAlignment = Alignment.CenterHorizontally) {
+                Text(day, style = MaterialTheme.typography.titleMedium, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+                Text(month, style = MetaStyle, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        },
+        headlineContent = { Text(e.title.ifBlank { e.name }, textDecoration = if (e.cancelled) TextDecoration.LineThrough else null, maxLines = 2, overflow = TextOverflow.Ellipsis) },
         supportingContent = { Text(whenWhere(e) + if (e.cancelled) " · " + stringResource(R.string.events_cancelled) else "", style = MetaStyle) },
         modifier = Modifier.widthIn(max = ContentMaxWidth).clickable(role = Role.Button, onClick = onClick),
     )
 }
+
+private val DateBlockWidth = 40.dp
 
 /** The landing page of one series: next date with “add to calendar”, signs on the way, later dates, posts and videos. */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -185,14 +219,29 @@ private fun EventRowItem(e: EventRow, onClick: () -> Unit) {
 fun EventScreen(onBack: () -> Unit, onEvent: (String) -> Unit, vm: EventViewModel = hiltViewModel()) {
     val state by vm.state.collectAsStateWithLifecycle()
     val following by vm.following.collectAsStateWithLifecycle()
+    val expected by vm.expected.collectAsStateWithLifecycle()
     val actions = LocalItemActions.current
     val context = LocalContext.current
     val locale = androidx.compose.ui.platform.LocalConfiguration.current.locales[0]
-    DirectoryScaffold(state.data?.series?.name ?: stringResource(R.string.events_title), onBack, state, vm::refresh) { page ->
+    DirectoryScaffold(
+        stringResource(R.string.events_title), onBack, state, vm::refresh,
+        actions = {
+            state.data?.let { page ->
+                IconButton(onClick = { vm.toggleFollow(page.series.name) }) {
+                    Icon(
+                        if (following) Icons.Filled.Notifications else Icons.Outlined.Notifications,
+                        stringResource(if (following) R.string.events_unfollow else R.string.events_follow),
+                        tint = if (following) MaterialTheme.colorScheme.primary else androidx.compose.material3.LocalContentColor.current,
+                    )
+                }
+            }
+        },
+    ) { page ->
         LazyColumn(contentPadding = PaddingValues(bottom = Space.l), horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxSize()) {
             item(key = "head") {
                 Column(Modifier.widthIn(max = ContentMaxWidth).fillMaxWidth().padding(horizontal = Space.l, vertical = Space.s), verticalArrangement = Arrangement.spacedBy(Space.s)) {
                     val next = page.next
+                    Text(page.series.name, style = MaterialTheme.typography.headlineSmall, modifier = Modifier.padding(bottom = Space.xs).semantics { heading() })
                     if (next != null) {
                         Text(stringResource(R.string.events_next), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
                         Text(whenWhere(next), style = MaterialTheme.typography.titleMedium,
@@ -200,18 +249,15 @@ fun EventScreen(onBack: () -> Unit, onEvent: (String) -> Unit, vm: EventViewMode
                         val left = daysUntil(next.start, LocalDate.now())
                         if (left > 0 && !next.cancelled) Text(pluralStringResource(R.plurals.events_in_days, left.toInt(), left.toInt()), style = MetaStyle, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     } else {
-                        Text(page.series.usual?.let { stringResource(R.string.events_usual, it) } ?: stringResource(R.string.events_no_date), style = MaterialTheme.typography.bodyMedium)
+                        Text(openText(expected, page.series.usual), style = MaterialTheme.typography.titleMedium)
                     }
                     page.series.teaser?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(Space.s)) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(Space.m), verticalAlignment = Alignment.CenterVertically) {
                         if (next != null && !next.cancelled) {
                             Button(onClick = { addToCalendar(context, next, page) }) { Text(stringResource(R.string.events_add_calendar)) }
                         }
-                        OutlinedButton(onClick = { vm.toggleFollow(page.series.name) }) {
-                            Text(stringResource(if (following) R.string.events_unfollow else R.string.events_follow))
-                        }
                         if (page.series.website.isNotBlank()) {
-                            OutlinedButton(onClick = { actions.open(page.series.website) }) { Text(stringResource(R.string.events_website)) }
+                            TextButton(onClick = { actions.open(page.series.website) }, contentPadding = PaddingValues(horizontal = if (next != null && !next.cancelled) Space.m else 0.dp, vertical = Space.s)) { Text(stringResource(R.string.events_website)) }
                         }
                     }
                 }
@@ -239,11 +285,11 @@ fun EventScreen(onBack: () -> Unit, onEvent: (String) -> Unit, vm: EventViewMode
             }
             if (page.posts.isNotEmpty()) {
                 item(key = "posts-h") { SectionTitle(stringResource(R.string.events_posts)) }
-                items(page.posts, key = { "p-" + it.id }) { ItemCard(it, Modifier.widthIn(max = ContentMaxWidth).padding(horizontal = Space.l, vertical = Space.xs)) }
+                items(page.posts, key = { "p-" + it.id }) { TimelineCard(it, Modifier.widthIn(max = ContentMaxWidth).padding(horizontal = Space.l, vertical = Space.xs)) }
             }
             if (page.videos.isNotEmpty()) {
                 item(key = "videos-h") { SectionTitle(stringResource(R.string.events_videos)) }
-                items(page.videos, key = { "v-" + it.id }) { ItemCard(it, Modifier.widthIn(max = ContentMaxWidth).padding(horizontal = Space.l, vertical = Space.xs)) }
+                items(page.videos, key = { "v-" + it.id }) { TimelineCard(it, Modifier.widthIn(max = ContentMaxWidth).padding(horizontal = Space.l, vertical = Space.xs)) }
             }
             if (page.past.isNotEmpty()) {
                 item(key = "past-h") { SectionTitle(stringResource(R.string.events_past)) }

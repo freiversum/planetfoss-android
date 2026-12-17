@@ -117,6 +117,8 @@ class SettingsViewModel @Inject constructor(
 
     /** Followed topics and sources, for the list with which they are removed again. */
     val follows = followRepo.all.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+    /** Followed event series: no notifications, so they are listed apart from the switch. */
+    val eventFollows = followRepo.events.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     /** Notifications for follows; switching them on starts from now, nothing published meanwhile is announced. */
     fun setFollowNotify(on: Boolean) {
@@ -247,6 +249,7 @@ fun SettingsScreen(onBack: () -> Unit, onHelp: () -> Unit = {}, onSetup: () -> U
     }
 
     val follows by vm.follows.collectAsStateWithLifecycle()
+    val eventFollows by vm.eventFollows.collectAsStateWithLifecycle()
     val adsShown by vm.adsShown.collectAsStateWithLifecycle()
     // wide windows (docs/11-tablet-mode.md, T4, D-T4): the sections on the left, the chosen one on the right
     val wide = with(androidx.compose.ui.platform.LocalDensity.current) {
@@ -254,7 +257,7 @@ fun SettingsScreen(onBack: () -> Unit, onHelp: () -> Unit = {}, onSetup: () -> U
     } >= net.planetfoss.app.ui.theme.PanesFrom
     val pages = SettingsPage.entries.filter {
         when (it) {
-            SettingsPage.FOLLOWS -> follows.isNotEmpty()
+            SettingsPage.FOLLOWS -> follows.isNotEmpty() || eventFollows.isNotEmpty()
             SettingsPage.HIDDEN -> settings.hidden.isNotEmpty()
             else -> true
         }
@@ -345,15 +348,19 @@ fun SettingsScreen(onBack: () -> Unit, onHelp: () -> Unit = {}, onSetup: () -> U
                                 }
                             }
                             if (shows(SettingsPage.FOLLOWS)) {
-                                if (follows.isNotEmpty()) {
+                                if (follows.isNotEmpty() || eventFollows.isNotEmpty()) {
                                     Section(stringResource(R.string.settings_follows), first = wide)
-                                    SwitchItem(stringResource(R.string.follow_notify_switch), stringResource(R.string.follow_notify_explain), settings.followNotify && systemAllows) { on ->
+                                    if (follows.isNotEmpty()) SwitchItem(stringResource(R.string.follow_notify_switch), stringResource(R.string.follow_notify_explain), settings.followNotify && systemAllows) { on ->
                                         if (on) requestFollow() else vm.setFollowNotify(false)
                                     }
-                                    follows.forEach { f ->
+                                    (follows + eventFollows).forEach { f ->
                                         ListItem(
                                             headlineContent = { Text(f.label) },
-                                            supportingContent = { Text(stringResource(if (f.kind == net.planetfoss.app.data.FollowRepository.TOPIC) R.string.follow_kind_topic else R.string.follow_kind_source)) },
+                                            supportingContent = { Text(stringResource(when (f.kind) {
+                                                net.planetfoss.app.data.FollowRepository.TOPIC -> R.string.follow_kind_topic
+                                                net.planetfoss.app.data.FollowRepository.EVENT -> R.string.follow_kind_event
+                                                else -> R.string.follow_kind_source
+                                            })) },
                                             trailingContent = {
                                                 IconButton(onClick = { vm.unfollow(f.kind, f.ref) }) {
                                                     Icon(Icons.Filled.Close, stringResource(R.string.unfollow_named, f.label))

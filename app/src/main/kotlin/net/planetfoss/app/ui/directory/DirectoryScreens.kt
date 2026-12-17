@@ -272,12 +272,13 @@ internal fun SectionTitle(text: String) {
 /** Top bar with back arrow, pull-to-refresh, loading and error states – the frame of both directory screens. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-internal fun <T> DirectoryScaffold(title: String, onBack: () -> Unit, state: Loaded<T>, onRefresh: () -> Unit, content: @Composable (T) -> Unit) {
+internal fun <T> DirectoryScaffold(title: String, onBack: () -> Unit, state: Loaded<T>, onRefresh: () -> Unit, actions: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit = {}, content: @Composable (T) -> Unit) {
     Scaffold(
         topBar = {
             TopAppBar(
                 title = { Text(title) },
                 navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.back)) } },
+                actions = actions,
             )
         },
     ) { padding ->

@@ -98,7 +98,7 @@ import javax.inject.Inject
 data class RadarHint(val key: String, val label: String, val comet: Boolean)
 
 /** A followed event series with its next date (null = none announced yet). */
-data class RadarEvent(val slug: String, val name: String, val next: net.planetfoss.core.api.EventRow?)
+data class RadarEvent(val slug: String, val name: String, val next: net.planetfoss.core.api.EventRow?, val open: net.planetfoss.core.api.OpenSeries? = null)
 
 data class RadarUi(
     val rows: List<RadarRow> = emptyList(),
@@ -147,8 +147,9 @@ class RadarViewModel @Inject constructor(
     private suspend fun followedEvents(): List<RadarEvent> {
         val followed = follows.events.first()
         if (followed.isEmpty()) return emptyList()
-        val calendar = runCatching { feed.eventsOrCached(null).value.events }.getOrDefault(emptyList())
-        return followed.map { f -> RadarEvent(f.ref, f.label, calendar.firstOrNull { it.slug == f.ref && !it.cancelled }) }
+        val answer = runCatching { feed.eventsOrCached(null).value }.getOrNull()
+        val calendar = answer?.events ?: emptyList()
+        return followed.map { f -> RadarEvent(f.ref, f.label, calendar.firstOrNull { it.slug == f.ref && !it.cancelled }, answer?.open?.firstOrNull { it.slug == f.ref }) }
             .sortedWith(compareBy(nullsLast()) { it.next?.start })
     }
 
@@ -382,21 +383,23 @@ private fun EmptyRadar(modifier: Modifier) {
     }
 }
 
-/** A followed event series: its name, and on the right when the next date is. */
+/** A followed event series: its name, and on the right when the next date is; a card like the other follows. */
 @Composable
 private fun EventFollowRow(e: RadarEvent, modifier: Modifier, onClick: () -> Unit) {
     val locale = androidx.compose.ui.platform.LocalConfiguration.current.locales[0]
     val next = e.next
     val days = next?.let { net.planetfoss.app.ui.events.daysUntil(it.start, java.time.LocalDate.now()) }
-    androidx.compose.material3.ListItem(
-        headlineContent = { Text(e.name) },
-        supportingContent = {
-            Text(
-                next?.let { net.planetfoss.app.ui.events.eventDates(it.start, it.end, locale) } ?: stringResource(R.string.events_no_date),
-                style = MetaStyle,
-            )
-        },
-        trailingContent = if (days != null && days >= 0) ({ Text(pluralStringResource(R.plurals.events_in_days, days.toInt(), days.toInt()), style = MetaStyle) }) else null,
-        modifier = modifier.clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onClick),
-    )
+    Card(onClick = onClick, modifier = modifier, shape = Radius.card, colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)) {
+        ListItem(
+            colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+            headlineContent = { Text(e.name, fontWeight = FontWeight.Bold) },
+            supportingContent = {
+                Text(
+                    next?.let { net.planetfoss.app.ui.events.eventDates(it.start, it.end, locale) } ?: net.planetfoss.app.ui.events.openText(e.open?.expected, e.open?.usual),
+                    style = MetaStyle,
+                )
+            },
+            trailingContent = if (days != null && days >= 0) ({ Text(pluralStringResource(R.plurals.events_in_days, days.toInt(), days.toInt()), style = MetaStyle) }) else null,
+        )
+    }
 }

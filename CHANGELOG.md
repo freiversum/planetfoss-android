@@ -15,6 +15,10 @@ versions follow [Semantic Versioning](https://semver.org/).
   phone, no notifications).
 
 ### Changed
+- Events (audit 17.12.2026): the region chips scroll in one row; lists show the event title ("40. Chaos Communication
+  Congress"); series without a date are grouped with a count and show the expected window everywhere (calendar, series
+  page, Radar); the series page has the name as heading, a bell in the top bar to follow, and one primary button; the
+  section "Around the same time" is now "More in this region"; followed series in Radar are cards like the other follows.
 - Rubric names and timeline dots are lightened on dark surfaces so they stay readable; the source line of a timeline card spans the whole card.
 - The post menu (long press) has a lifted surface and an outline so it stands out on dark cards; the source search field is a single line.
 - Timeline (website, 16.12.2026): the dot on the axis carries the post's rubric colour; posts are calm cards – title,

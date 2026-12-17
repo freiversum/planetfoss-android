@@ -29,6 +29,12 @@ internal fun eventDates(start: String, end: String, locale: Locale): String {
 internal fun monthHeading(start: String, locale: Locale): String =
     YearMonth.from(LocalDate.parse(start)).atDay(1).format(DateTimeFormatter.ofPattern("LLLL yyyy", locale))
 
+/** The day number and a three-letter month for the date block of a row: (“30”, “Jan”). */
+internal fun dayBadge(start: String, locale: Locale): Pair<String, String> {
+    val d = LocalDate.parse(start)
+    return d.dayOfMonth.toString() to d.format(DateTimeFormatter.ofPattern("LLLL", locale)).take(3)
+}
+
 /** Days from [today] to [start]: 0 = today, negative = it began already. */
 internal fun daysUntil(start: String, today: LocalDate): Long = java.time.temporal.ChronoUnit.DAYS.between(today, LocalDate.parse(start))
 
