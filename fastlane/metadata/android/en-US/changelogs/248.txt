@@ -1,0 +1,4 @@
+- Events: the calendar by month, a page per series with the next date and "Add to calendar", follow a series with the bell
+- Entry points: Discover, Radar and a line on Latest with the next event
+- Timeline as on the website: rubric-coloured dots, calm cards, menu on long press; search field in the source list
+- Tidier setup assistant and a calmer splash screen

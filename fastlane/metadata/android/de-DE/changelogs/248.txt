@@ -1,0 +1,4 @@
+- Termine: der Kalender nach Monaten, eine Seite je Reihe mit nächstem Termin und „Zum Kalender“, Reihen mit der Glocke folgen
+- Einstiege: Entdecken, Radar und eine Zeile in Aktuell mit dem nächsten Termin
+- Zeitstrahl wie auf der Website: Punkte in Rubrikfarbe, ruhige Karten, Menü per langem Druck; Suchfeld in der Quellenliste
+- Aufgeräumter Einrichtungsassistent und ruhigerer Startbildschirm
