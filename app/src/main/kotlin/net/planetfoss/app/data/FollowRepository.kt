@@ -4,6 +4,7 @@
 package net.planetfoss.app.data
 
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
 import net.planetfoss.app.data.db.FollowDao
 import net.planetfoss.app.data.db.FollowEntity
 import net.planetfoss.core.api.ListTarget
@@ -17,7 +18,15 @@ import javax.inject.Singleton
  */
 @Singleton
 class FollowRepository @Inject constructor(private val dao: FollowDao, private val clock: Clock, private val widgets: WidgetStore) {
-    val all: Flow<List<FollowEntity>> = dao.observeAll()
+    /** Rubrics, topics and sources; event series are in [events], they have no posts to count or announce. */
+    val all: Flow<List<FollowEntity>> = dao.observeAll().map { list -> list.filter { it.kind != EVENT } }
+
+    /** The event series the user follows (kind [EVENT], ref = series slug), shown in Radar with their next date. */
+    val events: Flow<List<FollowEntity>> = dao.observeAll().map { list -> list.filter { it.kind == EVENT } }
+
+    suspend fun followEvent(slug: String, name: String) {
+        dao.insert(FollowEntity(EVENT, slug, name.ifBlank { slug }, clock.millis(), clock.millis(), "", FollowEntity.LEVEL_OFF))
+    }
 
     /**
      * Follow [target] (a topic or source list). The posts on screen ([known], their ids) and everything up to [newest]
@@ -44,6 +53,7 @@ class FollowRepository @Inject constructor(private val dao: FollowDao, private v
         const val TOPIC = "topic"
         const val SOURCE = "source"
         const val RUBRIC = "rubric"
+        const val EVENT = "event"
 
         /** Rubrics start without notifications (many posts a day), topics and sources announce every post as before. */
         fun defaultLevel(target: ListTarget): Int = if (target is ListTarget.Rubric) FollowEntity.LEVEL_OFF else FollowEntity.LEVEL_ALL

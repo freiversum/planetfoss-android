@@ -45,6 +45,32 @@ class PlanetFossApiTest {
     }
 
     @Test
+    fun eventsCalendarParses() = runTest {
+        answer(200, fixture("events.json"))
+        val r = api().eventsOrCached("en", region = "dach").value
+        assertEquals("/api/app/v1/events?ui=en&region=dach", server.takeRequest().target)
+        assertEquals(2, r.events.size)
+        assertEquals("2027-01-30", r.events[0].start)
+        assertTrue(r.events[1].cancelled)
+        assertNull(r.events[1].teaser)
+        assertEquals("expected: August 2027", r.open.single().expected)
+        assertEquals(listOf("en", "de"), r.home.single().defaultFor)
+    }
+
+    @Test
+    fun eventPageParses() = runTest {
+        answer(200, fixture("event.json"))
+        val p = api().eventOrCached("fosdem", ContentLang.ALL, "de").value
+        assertEquals("/api/app/v1/event/fosdem?lang=&ui=de", server.takeRequest().target)
+        assertEquals("konferenz", p.series.kind)
+        assertEquals("2027-01-30", p.next?.start)
+        assertEquals("2027-02-03", p.dates.single().start)
+        assertEquals("cfp", p.signals.single().kind)
+        assertEquals(1, p.posts.size)
+        assertEquals("Chemnitz", p.near.single().place)
+    }
+
+    @Test
     fun logbookEntryParses() = runTest {
         answer(200, fixture("logbook.json"))
         val e = api().logbook("2026-11-02", ContentLang.ALL, "de")

@@ -97,8 +97,12 @@ import javax.inject.Inject
 /** A suggestion for an empty Radar: something in the sky right now. */
 data class RadarHint(val key: String, val label: String, val comet: Boolean)
 
+/** A followed event series with its next date (null = none announced yet). */
+data class RadarEvent(val slug: String, val name: String, val next: net.planetfoss.core.api.EventRow?)
+
 data class RadarUi(
     val rows: List<RadarRow> = emptyList(),
+    val events: List<RadarEvent> = emptyList(),
     /** Posts of everything followed, newest first, without doubles (a post can be in a topic and its source). */
     val items: List<Item> = emptyList(),
     val hints: List<RadarHint> = emptyList(),
@@ -130,13 +134,22 @@ class RadarViewModel @Inject constructor(
         // a follow added or removed elsewhere (bell on a topic page): load again
         viewModelScope.launch {
             follows.all.collect { list ->
-                val keys = list.map { it.kind + ":" + it.ref }.toSet()
+                val keys = (list + follows.events.first()).map { it.kind + ":" + it.ref }.toSet()
                 if (keys != lastKeys) {
                     lastKeys = keys
                     load()
                 }
             }
         }
+    }
+
+    /** The followed series with their next dates, from the calendar (one request, cached); without an answer only the names. */
+    private suspend fun followedEvents(): List<RadarEvent> {
+        val followed = follows.events.first()
+        if (followed.isEmpty()) return emptyList()
+        val calendar = runCatching { feed.eventsOrCached(null).value.events }.getOrDefault(emptyList())
+        return followed.map { f -> RadarEvent(f.ref, f.label, calendar.firstOrNull { it.slug == f.ref && !it.cancelled }) }
+            .sortedWith(compareBy(nullsLast()) { it.next?.start })
     }
 
     /** Back on the tab: ask again after five minutes. */
@@ -155,17 +168,18 @@ class RadarViewModel @Inject constructor(
         viewModelScope.launch {
             _state.update { it.copy(refreshing = true, error = null) }
             val c = counter.count()
+            val events = followedEvents()
             if (c.rows.isEmpty() && c.error == null) {
                 // nothing followed: suggestions from the sky right now
                 val lang = settings.settings.first().contentLang
                 val novas = runCatching { feed.refreshSupernovas(lang) }.getOrDefault(emptyList()).take(4).map { RadarHint(it.key, it.label, false) }
                 val comets = runCatching { feed.observeSupernovas(lang).first().first.comets.take(2).map { RadarHint(it.key, it.label, true) } }.getOrDefault(emptyList())
-                _state.value = RadarUi(hints = novas + comets, loaded = true)
+                _state.value = RadarUi(events = events, hints = if (events.isEmpty()) novas + comets else emptyList(), loaded = true)
             } else {
                 val error = c.error?.let(UiError::from)
                 _state.update { old ->
                     if (error != null && old.rows.isNotEmpty()) old.copy(refreshing = false, error = error)
-                    else RadarUi(c.rows, c.items, loaded = true, error = error)
+                    else RadarUi(c.rows, events, c.items, loaded = true, error = error)
                 }
             }
             if (c.error == null) loadedAt = System.currentTimeMillis()
@@ -174,7 +188,7 @@ class RadarViewModel @Inject constructor(
 }
 
 @Composable
-fun RadarScreen(onSettings: () -> Unit, onSearch: () -> Unit, vm: RadarViewModel = hiltViewModel()) {
+fun RadarScreen(onSettings: () -> Unit, onSearch: () -> Unit, onEvent: (String) -> Unit = {}, vm: RadarViewModel = hiltViewModel()) {
     val ui by vm.state.collectAsStateWithLifecycle()
     val lang by vm.lang.collectAsStateWithLifecycle()
     val actions = LocalItemActions.current
@@ -196,8 +210,12 @@ fun RadarScreen(onSettings: () -> Unit, onSearch: () -> Unit, vm: RadarViewModel
                         modifier = Modifier.fillMaxSize(),
                     ) {
                         val width = Modifier.widthIn(max = ContentMaxWidth).fillMaxWidth()
+                        if (ui.events.isNotEmpty()) {
+                            item(key = "events-h") { SectionHead(stringResource(R.string.radar_events), width) }
+                            items(ui.events, key = { "e-" + it.slug }) { e -> EventFollowRow(e, width) { onEvent(e.slug) } }
+                        }
                         if (ui.rows.isEmpty()) {
-                            item(key = "empty") { EmptyRadar(width) }
+                            if (ui.events.isEmpty()) item(key = "empty") { EmptyRadar(width) }
                             if (ui.hints.isNotEmpty()) {
                                 item(key = "hints-h") { SectionHead(stringResource(R.string.radar_hints), width.padding(top = Space.m)) }
                                 items(ui.hints, key = { "hint-" + it.key }) { h ->
@@ -362,4 +380,23 @@ private fun EmptyRadar(modifier: Modifier) {
             Text(stringResource(R.string.radar_empty_text), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
+}
+
+/** A followed event series: its name, and on the right when the next date is. */
+@Composable
+private fun EventFollowRow(e: RadarEvent, modifier: Modifier, onClick: () -> Unit) {
+    val locale = androidx.compose.ui.platform.LocalConfiguration.current.locales[0]
+    val next = e.next
+    val days = next?.let { net.planetfoss.app.ui.events.daysUntil(it.start, java.time.LocalDate.now()) }
+    androidx.compose.material3.ListItem(
+        headlineContent = { Text(e.name) },
+        supportingContent = {
+            Text(
+                next?.let { net.planetfoss.app.ui.events.eventDates(it.start, it.end, locale) } ?: stringResource(R.string.events_no_date),
+                style = MetaStyle,
+            )
+        },
+        trailingContent = if (days != null && days >= 0) ({ Text(pluralStringResource(R.plurals.events_in_days, days.toInt(), days.toInt()), style = MetaStyle) }) else null,
+        modifier = modifier.clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onClick),
+    )
 }

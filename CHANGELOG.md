@@ -8,9 +8,15 @@ versions follow [Semantic Versioning](https://semver.org/).
 ### Added
 - Source directory: a search field (name and slug, case, accents and separators do not matter) and the chip "Active in
   7 days", as on the website's /quellen/ since 15.12.2026.
+- Events under Discover (website: /termine/): the calendar by month with region chips (All, DACH, Europe, World, Online),
+  and a page per series with the next date, "Add to calendar" (the calendar app opens, no permission), signs on the way
+  (call for papers, registration), later and past dates, posts and videos. Needs the `events` and `event/<slug>`
+  endpoints on planetfoss.net. A series can be followed; followed series show their next date in Radar (stored on the
+  phone, no notifications).
 
 ### Changed
 - Rubric names and timeline dots are lightened on dark surfaces so they stay readable; the source line of a timeline card spans the whole card.
+- The post menu (long press) has a lifted surface and an outline so it stands out on dark cards; the source search field is a single line.
 - Timeline (website, 16.12.2026): the dot on the axis carries the post's rubric colour; posts are calm cards – title,
   source, rubric and star, a small picture, no teaser, chips or bookmark and menu buttons. Long press (or right click)
   opens the menu, which now also saves the post. Grid tiles show a dot before the rubric.

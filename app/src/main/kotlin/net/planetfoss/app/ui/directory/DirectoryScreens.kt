@@ -50,6 +50,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.graphics.toColorInt
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -181,7 +182,7 @@ fun SourcesScreen(onBack: () -> Unit, onSource: (Source) -> Unit, vm: SourcesVie
                     // search as on the website's source directory (15.12.2026): name and address, umlauts and case do not matter
                     OutlinedTextField(
                         value = query, onValueChange = { query = it }, singleLine = true,
-                        placeholder = { Text(stringResource(R.string.sources_search_hint)) },
+                        placeholder = { Text(stringResource(R.string.sources_search_hint), maxLines = 1, overflow = TextOverflow.Ellipsis) },
                         leadingIcon = { Icon(Icons.Filled.Search, null) },
                         trailingIcon = if (query.isEmpty()) null else ({
                             IconButton(onClick = { query = "" }) { Icon(Icons.Filled.Clear, stringResource(R.string.search_clear)) }
@@ -258,7 +259,7 @@ private fun SourceRow(s: Source, onClick: () -> Unit) {
 }
 
 @Composable
-private fun SectionTitle(text: String) {
+internal fun SectionTitle(text: String) {
     Text(
         text,
         style = MaterialTheme.typography.titleSmall,
@@ -271,7 +272,7 @@ private fun SectionTitle(text: String) {
 /** Top bar with back arrow, pull-to-refresh, loading and error states – the frame of both directory screens. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun <T> DirectoryScaffold(title: String, onBack: () -> Unit, state: Loaded<T>, onRefresh: () -> Unit, content: @Composable (T) -> Unit) {
+internal fun <T> DirectoryScaffold(title: String, onBack: () -> Unit, state: Loaded<T>, onRefresh: () -> Unit, content: @Composable (T) -> Unit) {
     Scaffold(
         topBar = {
             TopAppBar(

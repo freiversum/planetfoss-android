@@ -88,6 +88,8 @@ import net.planetfoss.core.api.Support
 import net.planetfoss.core.url.UrlPolicy
 import net.planetfoss.app.ui.list.ItemListScreen
 import net.planetfoss.app.ui.directory.SourcesScreen
+import net.planetfoss.app.ui.events.EventScreen
+import net.planetfoss.app.ui.events.EventsScreen
 import net.planetfoss.app.ui.directory.TopicsScreen
 import net.planetfoss.app.ui.rubrics.RubricsScreen
 import net.planetfoss.app.ui.saved.SavedScreen
@@ -108,6 +110,10 @@ import kotlin.reflect.KClass
 @Serializable data object SearchRoute
 @Serializable data object TopicsRoute
 @Serializable data object SourcesRoute
+@Serializable data object EventsRoute
+
+/** One event series (website: /termine/<slug>/). */
+@Serializable data class EventRoute(val slug: String)
 @Serializable data object HelpRoute
 
 /** The release notes of the last versions, opened from Settings. */
@@ -472,7 +478,7 @@ fun PlanetFossNavigation(newIntents: Flow<Intent>, shortcuts: Flow<net.planetfos
                         popEnterTransition = pages.popEnter, popExitTransition = pages.popExit,
                         predictivePopEnterTransition = pages.predictivePopEnter, predictivePopExitTransition = pages.predictivePopExit,
                     ) {
-                        composable<RadarRoute>(deepLinks = listOf(navDeepLink { uriPattern = "planetfoss://radar" })) { TabPage(Tab.Radar) { net.planetfoss.app.ui.radar.RadarScreen(onSettings, onSearch) } }
+                        composable<RadarRoute>(deepLinks = listOf(navDeepLink { uriPattern = "planetfoss://radar" })) { TabPage(Tab.Radar) { net.planetfoss.app.ui.radar.RadarScreen(onSettings, onSearch, onEvent = { nav.navigate(EventRoute(it)) }) } }
                         // planetfoss://today: the former Today tab (older widgets and links) now opens Latest
                         composable<HomeRoute>(deepLinks = listOf(navDeepLink { uriPattern = "planetfoss://today" })) {
                             TabPage(Tab.Latest) {
@@ -494,6 +500,7 @@ fun PlanetFossNavigation(newIntents: Flow<Intent>, shortcuts: Flow<net.planetfos
                                     onStarred = { toDetail(ListRoute("starred"), false) },
                                     onTopics = { nav.navigate(TopicsRoute) },
                                     onSources = { nav.navigate(SourcesRoute) },
+                                    onEvents = { nav.navigate(EventsRoute) },
                                     onWeekly = { toDetail(WeeklyRoute(), false) },
                                     onLogbook = { toDetail(LogbookRoute(), false) },
                                     onSky = { toDetail(SupernovasRoute, false) },
@@ -502,6 +509,8 @@ fun PlanetFossNavigation(newIntents: Flow<Intent>, shortcuts: Flow<net.planetfos
                         }
                         composable<TopicsRoute> { TopicsScreen(onBack = back, onTopic = actions.topic) }
                         composable<SourcesRoute> { SourcesScreen(onBack = back, onSource = actions.source) }
+                        composable<EventsRoute> { EventsScreen(onBack = back, onEvent = { nav.navigate(EventRoute(it)) }) }
+                        composable<EventRoute> { EventScreen(onBack = back, onEvent = { nav.navigate(EventRoute(it)) }) }
                         composable<SupernovasRoute> {
                             SupernovaScreen(onSettings, onTopic = { key, label -> toDetail(ListRoute("topic", key, label), false) }, onBack = back)
                         }

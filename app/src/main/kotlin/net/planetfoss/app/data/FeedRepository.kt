@@ -160,6 +160,12 @@ class FeedRepository @Inject constructor(
     /** The source directory; offline the cached answer. */
     suspend fun sourcesOrCached(lang: ContentLang) = api.sourcesOrCached(lang, uiLanguage())
 
+    /** The event calendar of one region (null = all); offline the cached answer. */
+    suspend fun eventsOrCached(region: String?) = api.eventsOrCached(uiLanguage(), region)
+
+    /** The landing page of one event series; offline the cached answer. */
+    suspend fun eventOrCached(slug: String, lang: ContentLang) = api.eventOrCached(slug, lang, uiLanguage())
+
     /** The topic directory; offline the cached answer. */
     suspend fun topicsOrCached(lang: ContentLang) = api.topicsOrCached(lang, uiLanguage())
 

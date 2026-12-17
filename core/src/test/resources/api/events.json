@@ -1,0 +1,55 @@
+{
+  "events": [
+    {
+      "slug": "fosdem",
+      "name": "FOSDEM",
+      "title": "FOSDEM 2027",
+      "start": "2027-01-30",
+      "end": "2027-01-31",
+      "place": "Brussels",
+      "region": "europa",
+      "scale": "gross",
+      "cancelled": false,
+      "teaser": "The big one in Brussels.",
+      "website": "https://fosdem.org/"
+    },
+    {
+      "slug": "gpn",
+      "name": "Gulaschprogrammiernacht",
+      "title": "GPN 24",
+      "start": "2027-06-03",
+      "end": "2027-06-06",
+      "place": "Karlsruhe",
+      "region": "dach",
+      "scale": "gross",
+      "cancelled": true,
+      "teaser": null,
+      "website": "https://entropia.de/GPN",
+      "extra": "ignored"
+    }
+  ],
+  "open": [
+    {
+      "slug": "froscon",
+      "name": "FrOSCon",
+      "region": "dach",
+      "expected": "expected: August 2027",
+      "usual": "August/September"
+    }
+  ],
+  "home": [
+    {
+      "slug": "fosdem",
+      "name": "FOSDEM",
+      "start": "2027-01-30",
+      "end": "2027-01-31",
+      "place": "Brussels",
+      "cancelled": false,
+      "expected": null,
+      "default_for": [
+        "en",
+        "de"
+      ]
+    }
+  ]
+}

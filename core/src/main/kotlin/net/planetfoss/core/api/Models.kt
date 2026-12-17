@@ -543,3 +543,82 @@ data class LogWeekDone(
     val story: String? = null,
     @SerialName("story_sources") val storySources: Int = 0,
 )
+
+// ---------- Events (website: /termine/) ----------
+
+/** One date of a series in the calendar. [start] and [end] are YYYY-MM-DD, [end] = [start] for one day. */
+@Serializable
+data class EventRow(
+    val slug: String,
+    val name: String,
+    val title: String,
+    val start: String,
+    val end: String,
+    val place: String = "",
+    val region: String = "",
+    val scale: String = "gross",
+    val cancelled: Boolean = false,
+    val teaser: String? = null,
+    val website: String = "",
+)
+
+/** A series without a date yet; [expected] is a confirmed window (“expected: July 2027”), [usual] the usual time of year. */
+@Serializable
+data class OpenSeries(val slug: String, val name: String, val region: String = "", val expected: String? = null, val usual: String? = null)
+
+/** A series on the website's front page strip: the next date, or only [expected]. */
+@Serializable
+data class HomeEvent(
+    val slug: String,
+    val name: String,
+    val start: String? = null,
+    val end: String? = null,
+    val place: String = "",
+    val cancelled: Boolean = false,
+    val expected: String? = null,
+    /** The content languages whose default strip shows this series (`de`, `en`). */
+    @SerialName("default_for") val defaultFor: List<String> = emptyList(),
+)
+
+@Serializable
+data class EventsAnswer(val events: List<EventRow> = emptyList(), val open: List<OpenSeries> = emptyList(), val home: List<HomeEvent> = emptyList())
+
+@Serializable
+data class SeriesHead(
+    val slug: String,
+    val name: String,
+    val website: String = "",
+    val region: String = "",
+    val city: String? = null,
+    /** `konferenz` or `treffen` (a regular meeting). */
+    val kind: String = "",
+    val usual: String? = null,
+    val teaser: String? = null,
+    /** The topic that collects the series' posts, if it has one. */
+    val topic: String? = null,
+)
+
+/** A date by rule of a regular meeting. */
+@Serializable
+data class RuleDate(val start: String, val end: String = "", val place: String = "")
+
+/** A sign on the way to a date: `cfp`, `date` (save the date), `reg`, `program` or `cancel`, with the post that says it. */
+@Serializable
+data class EventSignal(val kind: String, val item: Item)
+
+@Serializable
+data class NearEvent(val slug: String, val name: String, val start: String? = null, val place: String = "")
+
+/** The landing page of one series (website: /termine/<slug>/). */
+@Serializable
+data class EventPage(
+    val series: SeriesHead,
+    val next: EventRow? = null,
+    val upcoming: List<EventRow> = emptyList(),
+    val past: List<EventRow> = emptyList(),
+    val dates: List<RuleDate> = emptyList(),
+    val posts: List<Item> = emptyList(),
+    val videos: List<Item> = emptyList(),
+    val signals: List<EventSignal> = emptyList(),
+    val near: List<NearEvent> = emptyList(),
+)

@@ -123,6 +123,43 @@ def support_for(slug):
     return SUPPORT.get(slug)
 
 
+def _day(n):
+    return (datetime.now(timezone.utc) + timedelta(days=n)).strftime("%Y-%m-%d")
+
+
+FAKE_SERIES = [  # slug, name, region, place, days from today, length, cancelled
+    ("fosdem", "FOSDEM", "europa", "Brussels", 45, 2, False),
+    ("clt", "Chemnitzer Linux-Tage", "dach", "Chemnitz", 80, 2, False),
+    ("gpn", "Gulaschprogrammiernacht", "dach", "Karlsruhe", 160, 4, True),
+    ("fossy", "FOSSY", "welt", "Portland", 200, 3, False),
+    ("kde-akademy", "Akademy (online)", "online", "", 30, 3, False),
+]
+
+
+def _row(sl, name, region, place, d, n, cancelled):
+    return {"slug": sl, "name": name, "title": f"{name} 2027", "start": _day(d), "end": _day(d + n - 1), "place": place, "region": region,
+            "scale": "gross", "cancelled": cancelled, "teaser": "A made-up series for tests.", "website": "https://example.org/" + sl}
+
+
+def fake_events(region):
+    rows = [_row(*s) for s in FAKE_SERIES if not region or s[2] == region]
+    rows.sort(key=lambda r: r["start"])
+    return {"events": rows, "open": [{"slug": "froscon", "name": "FrOSCon", "region": "dach", "expected": None, "usual": "in August"}], "home": []}
+
+
+def fake_event(slug, posts):
+    for s in FAKE_SERIES:
+        if s[0] == slug:
+            row = _row(*s)
+            return {"series": {"slug": slug, "name": s[1], "website": row["website"], "region": s[2], "city": s[3] or None, "kind": "konferenz",
+                               "usual": "in spring", "teaser": row["teaser"], "topic": None},
+                    "next": row, "upcoming": [row, _row(s[0], s[1], s[2], s[3], s[4] + 365, s[5], False)],
+                    "past": [_row(s[0], s[1], s[2], s[3], s[4] - 365, s[5], False)], "dates": [], "posts": posts, "videos": [],
+                    "signals": [{"kind": "cfp", "item": posts[0]}] if posts else [],
+                    "near": [{"slug": o[0], "name": o[1], "start": _day(o[4]), "place": o[3]} for o in FAKE_SERIES if o[0] != slug][:2]}
+    return None
+
+
 LIST_PATHS = {  # API kind → website path per language ("" and "de" share the German paths)
     "rubric": {"": "/rubrik/{}/feed.xml", "de": "/de/rubrik/{}/feed.xml", "en": "/en/category/{}/feed.xml"},
     "topic": {"": "/thema/{}/feed.xml", "de": "/de/thema/{}/feed.xml", "en": "/en/topic/{}/feed.xml"},
@@ -286,6 +323,13 @@ def main():
                 if args.replies and m.group(1) == "topic":
                     head = {"topic": {**head["topic"], "replies": fake_replies()}}
                 return self.answer(200, {**head, "items": rows[(page - 1) * PER_PAGE: page * PER_PAGE], "has_more": len(rows) > page * PER_PAGE})
+            if name == "events":
+                # made-up dates relative to today, so the calendar always has something to show
+                return self.answer(200, fake_events(q.get("region")))
+            m = re.fullmatch(r"event/([a-z0-9-]{1,80})", name)
+            if m:
+                page_ = fake_event(m.group(1), data[("home", lang)][:3])
+                return self.answer(200, page_) if page_ else self.answer(404, {"error": "not_found"})
             if name.startswith("logbook"):
                 # a minimal entry, so Latest does not fail on the missing endpoint
                 return self.answer(200, {"day": "2026-11-05", "label": "5. November", "url": f"{BASE}/logbuch/2026-11-05/", "headline": "Test"})

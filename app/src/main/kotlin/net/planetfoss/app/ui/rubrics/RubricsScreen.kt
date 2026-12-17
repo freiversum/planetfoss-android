@@ -134,6 +134,7 @@ fun RubricsScreen(
     onStarred: () -> Unit,
     onTopics: () -> Unit,
     onSources: () -> Unit,
+    onEvents: () -> Unit = {},
     onWeekly: () -> Unit = {},
     onLogbook: () -> Unit = {},
     onSky: () -> Unit = {},
@@ -171,7 +172,7 @@ fun RubricsScreen(
                                 }
                             }
                             if (wide) {
-                                wideDiscover(state.items, onRubric, onTopic, onVideos, onStarred, onTopics, onSources, onWeekly, onLogbook, onSky)
+                                wideDiscover(state.items, onRubric, onTopic, onVideos, onStarred, onTopics, onSources, onEvents, onWeekly, onLogbook, onSky)
                                 return@LazyColumn
                             }
                             // the sky: supernovas and comets of the last seven days
@@ -256,6 +257,15 @@ fun RubricsScreen(
                                     modifier = Modifier.widthIn(max = ContentMaxWidth).clickable(role = Role.Button, onClick = onSources),
                                 )
                             }
+                            // the event calendar (/termine/)
+                            item(key = "events") {
+                                ListItem(
+                                    headlineContent = { androidx.compose.material3.Text(stringResource(R.string.events_title)) },
+                                    supportingContent = { androidx.compose.material3.Text(stringResource(R.string.events_hint)) },
+                                    leadingContent = { Icon(painterResource(R.drawable.ic_calendar), null) },
+                                    modifier = Modifier.widthIn(max = ContentMaxWidth).clickable(role = Role.Button, onClick = onEvents),
+                                )
+                            }
                         }
                     }
                 }
@@ -277,6 +287,7 @@ private fun androidx.compose.foundation.lazy.LazyListScope.wideDiscover(
     onStarred: () -> Unit,
     onTopics: () -> Unit,
     onSources: () -> Unit,
+    onEvents: () -> Unit,
     onWeekly: () -> Unit,
     onLogbook: () -> Unit,
     onSky: () -> Unit,
@@ -304,6 +315,7 @@ private fun androidx.compose.foundation.lazy.LazyListScope.wideDiscover(
             val tile = Modifier.weight(1f).fillMaxHeight()
             Tile(stringResource(R.string.topics_title), stringResource(R.string.topics_hint), { Icon(painterResource(R.drawable.ic_supernova), null) }, onTopics, tile)
             Tile(stringResource(R.string.sources_title), stringResource(R.string.sources_hint), { Icon(painterResource(R.drawable.ic_article), null) }, onSources, tile)
+            Tile(stringResource(R.string.events_title), stringResource(R.string.events_hint), { Icon(painterResource(R.drawable.ic_calendar), null) }, onEvents, tile)
         }
     }
 }

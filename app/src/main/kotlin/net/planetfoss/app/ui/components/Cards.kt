@@ -440,7 +440,12 @@ private fun ItemMenu(item: Item, actions: ItemActions, state: androidx.compose.r
         Hint(stringResource(R.string.more_actions)) {
             IconButton(onClick = { open = true }) { Icon(Icons.Filled.MoreVert, stringResource(R.string.more_actions)) }
         }
-        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+        // a lifted surface with an outline: the default menu colour is nearly the card's colour on dark
+        DropdownMenu(
+            expanded = open, onDismissRequest = { open = false },
+            containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+        ) {
             // the compact timeline card has no bookmark button: saving lives in the menu (long press)
             if (withSave) {
                 val saved = item.id in LocalSavedIds.current

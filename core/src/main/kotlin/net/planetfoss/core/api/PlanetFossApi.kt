@@ -96,6 +96,14 @@ class PlanetFossApi(
     suspend fun sourcesOrCached(lang: ContentLang, ui: String): Fetched<SourcesAnswer> =
         getOrCached("sources", mapOf("lang" to lang.param, "ui" to ui), SourcesAnswer.serializer())
 
+    /** The event calendar, optionally of one [region] (`dach`, `europa`, `welt`, `online`); offline the cached answer. */
+    suspend fun eventsOrCached(ui: String, region: String? = null): Fetched<EventsAnswer> =
+        getOrCached("events", mapOf("ui" to ui) + (region?.let { mapOf("region" to it) } ?: emptyMap()), EventsAnswer.serializer())
+
+    /** The landing page of one event series; offline the cached answer. */
+    suspend fun eventOrCached(slug: String, lang: ContentLang, ui: String): Fetched<EventPage> =
+        getOrCached("event/$slug", mapOf("lang" to lang.param, "ui" to ui), EventPage.serializer())
+
     /** [topics] for the topic directory, or the cached answer without a connection. */
     suspend fun topicsOrCached(lang: ContentLang, ui: String): Fetched<TopicsAnswer> =
         getOrCached("topics", mapOf("lang" to lang.param, "ui" to ui), TopicsAnswer.serializer())

@@ -1,0 +1,159 @@
+{
+  "series": {
+    "slug": "fosdem",
+    "name": "FOSDEM",
+    "website": "https://fosdem.org/",
+    "region": "europa",
+    "city": "Brussels",
+    "kind": "konferenz",
+    "usual": "early February",
+    "teaser": "The big one in Brussels.",
+    "topic": "fosdem"
+  },
+  "next": {
+    "slug": "fosdem",
+    "name": "FOSDEM",
+    "title": "FOSDEM 2027",
+    "start": "2027-01-30",
+    "end": "2027-01-31",
+    "place": "Brussels",
+    "region": "europa",
+    "scale": "gross",
+    "cancelled": false,
+    "teaser": "The big one in Brussels.",
+    "website": "https://fosdem.org/"
+  },
+  "upcoming": [
+    {
+      "slug": "fosdem",
+      "name": "FOSDEM",
+      "title": "FOSDEM 2027",
+      "start": "2027-01-30",
+      "end": "2027-01-31",
+      "place": "Brussels",
+      "region": "europa",
+      "scale": "gross",
+      "cancelled": false,
+      "teaser": "The big one in Brussels.",
+      "website": "https://fosdem.org/"
+    }
+  ],
+  "past": [],
+  "dates": [
+    {
+      "start": "2027-02-03",
+      "end": "2027-02-03",
+      "place": "Brussels"
+    }
+  ],
+  "posts": [
+    {
+      "id": 24970,
+      "url": "https://linuxiac.com/tor-browser-16-0/",
+      "title": "Tor Browser 16.0 Released",
+      "excerpt": "Tor Browser 16.0 adds native Linux ARM64 support.",
+      "lang": "en",
+      "published_at": "2026-10-29T16:27:14Z",
+      "is_video": false,
+      "stars": 3,
+      "source": {
+        "slug": "linuxiac",
+        "name": "Linuxiac",
+        "kind": "magazin",
+        "color": "#1f6feb",
+        "logo": "https://planetfoss.net/img/logos/linuxiac-ab12.webp"
+      },
+      "image": {
+        "small": "https://planetfoss.net/img/2026/10/abc-480.webp",
+        "large": "https://planetfoss.net/img/2026/10/abc-960.webp",
+        "width": 960,
+        "height": 540,
+        "fit": false
+      },
+      "categories": [
+        {
+          "slug": "sicherheit",
+          "name": "Security"
+        }
+      ],
+      "topic": {
+        "key": "tor-browser-16-0",
+        "label": "Tor Browser 16.0",
+        "supernova": false
+      },
+      "bundle": {
+        "id": 149,
+        "also": [
+          {
+            "source": "9to5Linux",
+            "url": "https://9to5linux.com/tor",
+            "title": "Tor Browser 16",
+            "lang": "en"
+          }
+        ]
+      },
+      "future_field": 42
+    }
+  ],
+  "videos": [],
+  "signals": [
+    {
+      "kind": "cfp",
+      "item": {
+        "id": 24970,
+        "url": "https://linuxiac.com/tor-browser-16-0/",
+        "title": "Tor Browser 16.0 Released",
+        "excerpt": "Tor Browser 16.0 adds native Linux ARM64 support.",
+        "lang": "en",
+        "published_at": "2026-10-29T16:27:14Z",
+        "is_video": false,
+        "stars": 3,
+        "source": {
+          "slug": "linuxiac",
+          "name": "Linuxiac",
+          "kind": "magazin",
+          "color": "#1f6feb",
+          "logo": "https://planetfoss.net/img/logos/linuxiac-ab12.webp"
+        },
+        "image": {
+          "small": "https://planetfoss.net/img/2026/10/abc-480.webp",
+          "large": "https://planetfoss.net/img/2026/10/abc-960.webp",
+          "width": 960,
+          "height": 540,
+          "fit": false
+        },
+        "categories": [
+          {
+            "slug": "sicherheit",
+            "name": "Security"
+          }
+        ],
+        "topic": {
+          "key": "tor-browser-16-0",
+          "label": "Tor Browser 16.0",
+          "supernova": false
+        },
+        "bundle": {
+          "id": 149,
+          "also": [
+            {
+              "source": "9to5Linux",
+              "url": "https://9to5linux.com/tor",
+              "title": "Tor Browser 16",
+              "lang": "en"
+            }
+          ]
+        },
+        "future_field": 42
+      }
+    }
+  ],
+  "near": [
+    {
+      "slug": "chemnitzer-linux-tage",
+      "name": "Chemnitzer Linux-Tage",
+      "start": "2027-03-14",
+      "place": "Chemnitz"
+    }
+  ]
+}
