@@ -27,6 +27,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
@@ -151,11 +153,12 @@ fun SetupScreen(onDone: () -> Unit, vm: SetupViewModel = hiltViewModel()) {
                 Text(
                     if (followed.isEmpty()) stringResource(R.string.setup_topics_none) else pluralStringResource(R.plurals.setup_topics_chosen, followed.size, followed.size),
                     style = MetaStyle, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(start = Space.xl, end = Space.xl, top = Space.s),
+                    modifier = Modifier.padding(horizontal = Space.l, vertical = Space.s),
                 )
             }
             Row(
-                Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = Space.m, vertical = Space.s),
+                // 4 dp + the button's own 12 dp put "Back" on the 16 dp edge of the content; "Next" ends on it
+                Modifier.fillMaxWidth().navigationBarsPadding().padding(start = Space.xs, end = Space.l, top = Space.s, bottom = Space.s),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween,
             ) {
@@ -211,7 +214,7 @@ internal fun SystemBarIcons(navigationLight: Boolean) {
 
 @Composable
 private fun NightButtons(primary: String, onPrimary: () -> Unit, secondary: String, onSecondary: () -> Unit) {
-    Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(start = 24.dp, end = 24.dp, bottom = Space.l), horizontalAlignment = Alignment.CenterHorizontally) {
+    Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(start = Space.xl, end = Space.xl, bottom = Space.l), horizontalAlignment = Alignment.CenterHorizontally) {
         Button(
             onClick = onPrimary, modifier = Modifier.fillMaxWidth().height(56.dp),
             colors = ButtonDefaults.buttonColors(containerColor = NebulaLight, contentColor = OnNebula),
@@ -223,7 +226,7 @@ private fun NightButtons(primary: String, onPrimary: () -> Unit, secondary: Stri
 @Composable
 private fun Welcome(onStart: () -> Unit, onSkip: () -> Unit) {
     Column(Modifier.fillMaxSize().nightSky().statusBarsPadding()) {
-        Column(Modifier.weight(1f).fillMaxWidth().padding(horizontal = 32.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+        Column(Modifier.weight(1f).fillMaxWidth().padding(horizontal = Space.xl), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
             Image(painterResource(R.drawable.wordmark_on_night), stringResource(R.string.app_name), Modifier.fillMaxWidth().widthIn(max = 300.dp))
             Spacer(Modifier.height(36.dp))
             Text(
@@ -240,7 +243,7 @@ private fun Welcome(onStart: () -> Unit, onSkip: () -> Unit) {
 @Composable
 private fun Closing(followed: Int, onDone: () -> Unit, onBack: () -> Unit) {
     Column(Modifier.fillMaxSize().nightSky().statusBarsPadding()) {
-        Column(Modifier.weight(1f).fillMaxWidth().padding(horizontal = 32.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+        Column(Modifier.weight(1f).fillMaxWidth().padding(horizontal = Space.xl), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
             // the supernova of the logo: a star with a soft glow
             Box(Modifier.size(120.dp).background(androidx.compose.ui.graphics.Brush.radialGradient(listOf(StarYellow.copy(alpha = .4f), Color.Transparent))), contentAlignment = Alignment.Center) {
                 Icon(painterResource(R.drawable.ic_supernova), null, Modifier.size(72.dp), tint = StarYellow)
@@ -320,7 +323,7 @@ private fun FollowTopics(topics: SetupTopics, followed: Set<String>, onToggle: (
             fun Group(title: String, list: List<TopicRef>) {
                 if (list.isEmpty()) return
                 Text(title.uppercase(), style = MetaStyle, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(bottom = Space.xs).semantics { heading() })
-                FlowRow(Modifier.fillMaxWidth().padding(bottom = Space.m), horizontalArrangement = Arrangement.spacedBy(Space.s)) {
+                FlowRow(Modifier.fillMaxWidth().padding(bottom = Space.m), horizontalArrangement = Arrangement.spacedBy(Space.s), verticalArrangement = Arrangement.spacedBy(Space.s)) {
                     list.forEach { t ->
                         val on = t.key in followed
                         FilterChip(
@@ -392,9 +395,9 @@ private fun CountForSources(on: Boolean, adsShown: Boolean, onChange: (Boolean) 
         )
     }
     Spacer(Modifier.height(Space.m))
-    Row(horizontalArrangement = Arrangement.spacedBy(Space.m)) {
-        Fact(Modifier.weight(1f), true, R.string.setup_count_yes_title, if (adsShown) R.string.setup_count_yes_text_ads else R.string.setup_count_yes_text)
-        Fact(Modifier.weight(1f), false, R.string.setup_count_no_title, R.string.setup_count_no_text)
+    Row(Modifier.height(IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(Space.m)) {
+        Fact(Modifier.weight(1f).fillMaxHeight(), true, R.string.setup_count_yes_title, if (adsShown) R.string.setup_count_yes_text_ads else R.string.setup_count_yes_text)
+        Fact(Modifier.weight(1f).fillMaxHeight(), false, R.string.setup_count_no_title, R.string.setup_count_no_text)
     }
 }
 

@@ -5,6 +5,8 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-17
+
 ### Added
 - Source directory: a search field (name and slug, case, accents and separators do not matter) and the chip "Active in
   7 days", as on the website's /quellen/ since 15.12.2026.
@@ -13,8 +15,14 @@ versions follow [Semantic Versioning](https://semver.org/).
   (call for papers, registration), later and past dates, posts and videos. Needs the `events` and `event/<slug>`
   endpoints on planetfoss.net. A series can be followed; followed series show their next date in Radar (stored on the
   phone, no notifications).
+- Entry points to the calendar: "Events" in the top group of Discover, a section "Next events" with an "All events"
+  button in Radar, and a line on Latest (settings → Display, "Events on Latest") with the next event, shown when a date
+  is at most 60 days away or for a series you follow.
+- Followed series are listed in Settings and can be unfollowed there.
 
 ### Changed
+- Setup assistant: one 16 dp edge for head, text, cards and buttons, equal-height fact boxes, even chip spacing.
+- Splash screen: the planet alone, without the stretched wordmark below.
 - Events (audit 17.12.2026): the region chips scroll in one row; lists show the event title ("40. Chaos Communication
   Congress"); series without a date are grouped with a count and show the expected window everywhere (calendar, series
   page, Radar); the series page has the name as heading, a bell in the top bar to follow, and one primary button; the

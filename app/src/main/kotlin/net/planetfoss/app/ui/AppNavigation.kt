@@ -478,12 +478,12 @@ fun PlanetFossNavigation(newIntents: Flow<Intent>, shortcuts: Flow<net.planetfos
                         popEnterTransition = pages.popEnter, popExitTransition = pages.popExit,
                         predictivePopEnterTransition = pages.predictivePopEnter, predictivePopExitTransition = pages.predictivePopExit,
                     ) {
-                        composable<RadarRoute>(deepLinks = listOf(navDeepLink { uriPattern = "planetfoss://radar" })) { TabPage(Tab.Radar) { net.planetfoss.app.ui.radar.RadarScreen(onSettings, onSearch, onEvent = { nav.navigate(EventRoute(it)) }) } }
+                        composable<RadarRoute>(deepLinks = listOf(navDeepLink { uriPattern = "planetfoss://radar" })) { TabPage(Tab.Radar) { net.planetfoss.app.ui.radar.RadarScreen(onSettings, onSearch, onEvent = { nav.navigate(EventRoute(it)) }, onEvents = { nav.navigate(EventsRoute) }) } }
                         // planetfoss://today: the former Today tab (older widgets and links) now opens Latest
                         composable<HomeRoute>(deepLinks = listOf(navDeepLink { uriPattern = "planetfoss://today" })) {
                             TabPage(Tab.Latest) {
                                 ItemListScreen(
-                                    onSettings, onSearch, onStarred = { toDetail(ListRoute("starred"), false) }, onTopics = { nav.navigate(TopicsRoute) },
+                                    onSettings, onSearch, onStarred = { toDetail(ListRoute("starred"), false) }, onTopics = { nav.navigate(TopicsRoute) }, onEvents = { nav.navigate(EventsRoute) },
                                     onVideos = { toDetail(ListRoute("videos"), false) }, onHelp = { nav.navigate(HelpRoute) }, onWeekly = { toDetail(WeeklyRoute(it), false) },
                                     onSky = { toDetail(SupernovasRoute, false) }, onLogbook = { toDetail(LogbookRoute(it), false) },
                                     novasBeside = split,

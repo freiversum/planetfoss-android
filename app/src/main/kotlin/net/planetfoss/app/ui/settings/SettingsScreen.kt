@@ -172,6 +172,10 @@ class SettingsViewModel @Inject constructor(
         viewModelScope.launch { repo.setHomeLayout(layout) }
     }
 
+    fun setEventsOnLatest(on: Boolean) {
+        viewModelScope.launch { repo.setEventsOnLatest(on) }
+    }
+
     fun setShowComets(on: Boolean) {
         viewModelScope.launch { repo.setShowComets(on) }
     }
@@ -432,6 +436,7 @@ fun SettingsScreen(onBack: () -> Unit, onHelp: () -> Unit = {}, onSetup: () -> U
                             if (shows(SettingsPage.DISPLAY)) {
                                 Section(stringResource(R.string.settings_display), first = wide)
                                 HomeLayoutPicker(settings.homeLayout, vm::setHomeLayout)
+                                SwitchItem(stringResource(R.string.events_latest_switch), stringResource(R.string.events_latest_explain), settings.eventsOnLatest, vm::setEventsOnLatest)
                                 ChoiceItem(
                                     stringResource(R.string.theme_title),
                                     listOf(

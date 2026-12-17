@@ -195,7 +195,7 @@ fun EventsScreen(onBack: () -> Unit, onEvent: (String) -> Unit, vm: EventsViewMo
 }
 
 @Composable
-private fun EventRowItem(e: EventRow, onClick: () -> Unit) {
+internal fun EventRowItem(e: EventRow, onClick: () -> Unit) {
     val locale = androidx.compose.ui.platform.LocalConfiguration.current.locales[0]
     val (day, month) = dayBadge(e.start, locale)
     ListItem(

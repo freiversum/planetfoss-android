@@ -193,6 +193,15 @@ fun RubricsScreen(
                                     modifier = Modifier.widthIn(max = ContentMaxWidth).openBeside("logbook").clickable(role = Role.Button, onClick = onLogbook),
                                 )
                             }
+                            // the event calendar (/termine/), in the top group so it is found
+                            item(key = "events") {
+                                ListItem(
+                                    headlineContent = { androidx.compose.material3.Text(stringResource(R.string.events_title)) },
+                                    supportingContent = { androidx.compose.material3.Text(stringResource(R.string.events_hint)) },
+                                    leadingContent = { Icon(painterResource(R.drawable.ic_event), null) },
+                                    modifier = Modifier.widthIn(max = ContentMaxWidth).clickable(role = Role.Button, onClick = onEvents),
+                                )
+                            }
                             // the website's weekly review (/rueckblick/): what the week was about, compiled automatically
                             item(key = "weekly") {
                                 ListItem(
@@ -257,15 +266,6 @@ fun RubricsScreen(
                                     modifier = Modifier.widthIn(max = ContentMaxWidth).clickable(role = Role.Button, onClick = onSources),
                                 )
                             }
-                            // the event calendar (/termine/)
-                            item(key = "events") {
-                                ListItem(
-                                    headlineContent = { androidx.compose.material3.Text(stringResource(R.string.events_title)) },
-                                    supportingContent = { androidx.compose.material3.Text(stringResource(R.string.events_hint)) },
-                                    leadingContent = { Icon(painterResource(R.drawable.ic_calendar), null) },
-                                    modifier = Modifier.widthIn(max = ContentMaxWidth).clickable(role = Role.Button, onClick = onEvents),
-                                )
-                            }
                         }
                     }
                 }
@@ -315,7 +315,7 @@ private fun androidx.compose.foundation.lazy.LazyListScope.wideDiscover(
             val tile = Modifier.weight(1f).fillMaxHeight()
             Tile(stringResource(R.string.topics_title), stringResource(R.string.topics_hint), { Icon(painterResource(R.drawable.ic_supernova), null) }, onTopics, tile)
             Tile(stringResource(R.string.sources_title), stringResource(R.string.sources_hint), { Icon(painterResource(R.drawable.ic_article), null) }, onSources, tile)
-            Tile(stringResource(R.string.events_title), stringResource(R.string.events_hint), { Icon(painterResource(R.drawable.ic_calendar), null) }, onEvents, tile)
+            Tile(stringResource(R.string.events_title), stringResource(R.string.events_hint), { Icon(painterResource(R.drawable.ic_event), null) }, onEvents, tile)
         }
     }
 }

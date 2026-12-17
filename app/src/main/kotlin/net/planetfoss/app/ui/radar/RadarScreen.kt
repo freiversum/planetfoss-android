@@ -103,6 +103,8 @@ data class RadarEvent(val slug: String, val name: String, val next: net.planetfo
 data class RadarUi(
     val rows: List<RadarRow> = emptyList(),
     val events: List<RadarEvent> = emptyList(),
+    /** The next dates of the whole calendar (not only followed series), so the calendar is found from here. */
+    val upcoming: List<net.planetfoss.core.api.EventRow> = emptyList(),
     /** Posts of everything followed, newest first, without doubles (a post can be in a topic and its source). */
     val items: List<Item> = emptyList(),
     val hints: List<RadarHint> = emptyList(),
@@ -144,10 +146,8 @@ class RadarViewModel @Inject constructor(
     }
 
     /** The followed series with their next dates, from the calendar (one request, cached); without an answer only the names. */
-    private suspend fun followedEvents(): List<RadarEvent> {
-        val followed = follows.events.first()
+    private fun followedEvents(followed: List<FollowEntity>, answer: net.planetfoss.core.api.EventsAnswer?): List<RadarEvent> {
         if (followed.isEmpty()) return emptyList()
-        val answer = runCatching { feed.eventsOrCached(null).value }.getOrNull()
         val calendar = answer?.events ?: emptyList()
         return followed.map { f -> RadarEvent(f.ref, f.label, calendar.firstOrNull { it.slug == f.ref && !it.cancelled }, answer?.open?.firstOrNull { it.slug == f.ref }) }
             .sortedWith(compareBy(nullsLast()) { it.next?.start })
@@ -169,18 +169,22 @@ class RadarViewModel @Inject constructor(
         viewModelScope.launch {
             _state.update { it.copy(refreshing = true, error = null) }
             val c = counter.count()
-            val events = followedEvents()
+            val followedSeries = follows.events.first()
+            val answer = runCatching { feed.eventsOrCached(null).value }.getOrNull()
+            val events = followedEvents(followedSeries, answer)
+            val today = java.time.LocalDate.now().toString()
+            val upcoming = answer?.events.orEmpty().filter { !it.cancelled && it.end >= today && it.slug !in followedSeries.map { f -> f.ref } }.sortedBy { it.start }.take(3)
             if (c.rows.isEmpty() && c.error == null) {
                 // nothing followed: suggestions from the sky right now
                 val lang = settings.settings.first().contentLang
                 val novas = runCatching { feed.refreshSupernovas(lang) }.getOrDefault(emptyList()).take(4).map { RadarHint(it.key, it.label, false) }
                 val comets = runCatching { feed.observeSupernovas(lang).first().first.comets.take(2).map { RadarHint(it.key, it.label, true) } }.getOrDefault(emptyList())
-                _state.value = RadarUi(events = events, hints = if (events.isEmpty()) novas + comets else emptyList(), loaded = true)
+                _state.value = RadarUi(events = events, upcoming = upcoming, hints = if (events.isEmpty()) novas + comets else emptyList(), loaded = true)
             } else {
                 val error = c.error?.let(UiError::from)
                 _state.update { old ->
                     if (error != null && old.rows.isNotEmpty()) old.copy(refreshing = false, error = error)
-                    else RadarUi(c.rows, events, c.items, loaded = true, error = error)
+                    else RadarUi(c.rows, events, upcoming, c.items, loaded = true, error = error)
                 }
             }
             if (c.error == null) loadedAt = System.currentTimeMillis()
@@ -189,7 +193,7 @@ class RadarViewModel @Inject constructor(
 }
 
 @Composable
-fun RadarScreen(onSettings: () -> Unit, onSearch: () -> Unit, onEvent: (String) -> Unit = {}, vm: RadarViewModel = hiltViewModel()) {
+fun RadarScreen(onSettings: () -> Unit, onSearch: () -> Unit, onEvent: (String) -> Unit = {}, onEvents: () -> Unit = {}, vm: RadarViewModel = hiltViewModel()) {
     val ui by vm.state.collectAsStateWithLifecycle()
     val lang by vm.lang.collectAsStateWithLifecycle()
     val actions = LocalItemActions.current
@@ -265,6 +269,17 @@ fun RadarScreen(onSettings: () -> Unit, onSearch: () -> Unit, onEvent: (String) 
                                 val anyNew = ui.rows.any { it.fresh > 0 }
                                 item(key = "items-h") { SectionHead(stringResource(if (anyNew) R.string.radar_items else R.string.radar_latest), width.padding(top = Space.m)) }
                                 items(ui.items, key = { "i-" + it.id }) { ItemCard(it, width) }
+                            }
+                        }
+                        if (ui.upcoming.isNotEmpty()) {
+                            item(key = "upcoming-h") { SectionHead(stringResource(R.string.radar_upcoming), width.padding(top = Space.m)) }
+                            items(ui.upcoming, key = { "u-" + it.slug + it.start }) { e ->
+                                net.planetfoss.app.ui.events.EventRowItem(e) { onEvent(e.slug) }
+                            }
+                            item(key = "upcoming-all") {
+                                androidx.compose.material3.TextButton(onClick = onEvents, modifier = width) {
+                                    Text(stringResource(R.string.radar_all_events), modifier = Modifier.fillMaxWidth(), textAlign = androidx.compose.ui.text.style.TextAlign.Start)
+                                }
                             }
                         }
                         item(key = "end") { Box(Modifier.padding(bottom = Space.l)) }

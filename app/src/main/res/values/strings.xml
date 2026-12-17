@@ -654,6 +654,11 @@
     <string name="whatsnew_new">New</string>
     <string name="whatsnew_better">Better</string>
     <string name="whatsnew_fixed">Fixed</string>
+    <string name="whatsnew_080_title">Events, calendar and a new timeline</string>
+    <string name="whatsnew_080_1">Events under Discover and in Radar: the calendar by month, a page per series with the next date, and "Add to calendar".</string>
+    <string name="whatsnew_080_2">Follow a series with the bell: its next date shows in Radar, and a line on Latest points to the next event.</string>
+    <string name="whatsnew_080_3">The timeline as on the website: a dot in the rubric colour, calm cards, a menu on long press. The source list has a search field.</string>
+    <string name="whatsnew_080_4">A tidier setup assistant and a calmer start screen.</string>
     <string name="whatsnew_070_title">Front page, grid or timeline</string>
     <string name="whatsnew_070_1">Latest as on planetfoss.net 2.0: choose front page or a grid of equal tiles in the settings under Display.</string>
     <string name="whatsnew_070_2">The new icon at the top of Latest switches to the timeline: all posts by time, with supernovas and comets on the axis.</string>
@@ -725,6 +730,11 @@
     <string name="events_usual">Usually %1$s</string>
     <string name="events_cancelled">Cancelled</string>
     <string name="events_next">Next date</string>
+    <string name="events_today">today</string>
+    <string name="events_tomorrow">tomorrow</string>
+    <string name="events_running_until">runs until %1$s</string>
+    <string name="events_latest_switch">Events on Latest</string>
+    <string name="events_latest_explain">A line with the next event, above the posts. Shown when a date is at most 60 days away, or for a series you follow.</string>
     <plurals name="events_in_days">
         <item quantity="one">in %d day</item>
         <item quantity="other">in %d days</item>
@@ -745,5 +755,7 @@
     <string name="events_no_calendar">No calendar app found</string>
     <string name="events_follow">Follow</string>
     <string name="events_unfollow">Unfollow</string>
+    <string name="radar_upcoming">Next events</string>
+    <string name="radar_all_events">All events</string>
     <string name="radar_events">Events</string>
 </resources>

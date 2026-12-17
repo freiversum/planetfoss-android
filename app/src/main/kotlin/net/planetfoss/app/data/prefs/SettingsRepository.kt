@@ -40,6 +40,8 @@ data class Settings(
     val articlesBeside: Boolean = true,
     /** Comets (rising topics) between the supernovas of the Supernovas tab. */
     val showComets: Boolean = true,
+    /** Latest: a line with the next event (docs/14-aktuell-termine-2026-12.md). */
+    val eventsOnLatest: Boolean = true,
     /** How Latest shows its posts (website 2.0), chosen in the settings: front page or grid of equal cards. */
     val homeLayout: HomeView = HomeView.FRONT,
     /** The timeline instead of [homeLayout]: switched by the icon in Latest's top bar, kept across restarts. */
@@ -132,6 +134,7 @@ class SettingsRepository @Inject constructor(private val store: DataStore<Prefer
                 browserJavaScript = it[BROWSER_JS] ?: true,
                 articlesBeside = it[ARTICLES_BESIDE] ?: true,
                 showComets = it[SHOW_COMETS] ?: true,
+                eventsOnLatest = it[EVENTS_ON_LATEST] ?: true,
                 homeLayout = if (it[HOME_VIEW] == HomeView.GRID.name) HomeView.GRID else HomeView.FRONT,
                 // until 6.12.2026 the timeline was a third value of HOME_VIEW (development builds only)
                 homeTimeline = it[HOME_TIMELINE] ?: (it[HOME_VIEW] == HomeView.TIMELINE.name),
@@ -218,6 +221,10 @@ class SettingsRepository @Inject constructor(private val store: DataStore<Prefer
         store.edit { it[SEEN_HINTS] = it[SEEN_HINTS].orEmpty() + key }
     }
 
+    suspend fun setEventsOnLatest(on: Boolean) {
+        store.edit { it[EVENTS_ON_LATEST] = on }
+    }
+
     suspend fun setShowComets(on: Boolean) {
         store.edit { it[SHOW_COMETS] = on }
     }
@@ -281,6 +288,7 @@ class SettingsRepository @Inject constructor(private val store: DataStore<Prefer
         val BROWSER_JS = booleanPreferencesKey("browser_js")
         val ARTICLES_BESIDE = booleanPreferencesKey("articles_beside")
         val SHOW_COMETS = booleanPreferencesKey("show_comets")
+        val EVENTS_ON_LATEST = booleanPreferencesKey("events_on_latest")
         val COUNT_REACH = booleanPreferencesKey("count_reach")
         val THEME = stringPreferencesKey("theme")
         val INTRO_CLOSED = booleanPreferencesKey("intro_closed")

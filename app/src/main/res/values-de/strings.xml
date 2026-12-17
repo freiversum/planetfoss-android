@@ -646,6 +646,11 @@
     <string name="whatsnew_new">Neu</string>
     <string name="whatsnew_better">Besser</string>
     <string name="whatsnew_fixed">Behoben</string>
+    <string name="whatsnew_080_title">Termine, Kalender und ein neuer Zeitstrahl</string>
+    <string name="whatsnew_080_1">Termine unter Entdecken und im Radar: der Kalender nach Monaten, eine Seite je Reihe mit dem nächsten Termin und „Zum Kalender“.</string>
+    <string name="whatsnew_080_2">Einer Reihe folgst du mit der Glocke: Ihr nächster Termin steht im Radar, eine Zeile in Aktuell weist auf den nächsten Termin hin.</string>
+    <string name="whatsnew_080_3">Der Zeitstrahl wie auf der Website: Punkt in der Rubrikfarbe, ruhige Karten, Menü per langem Druck. Die Quellenliste hat ein Suchfeld.</string>
+    <string name="whatsnew_080_4">Ein aufgeräumter Einrichtungsassistent und ein ruhigerer Startbildschirm.</string>
     <string name="whatsnew_070_title">Titelseite, Raster oder Zeitstrahl</string>
     <string name="whatsnew_070_1">Aktuell wie auf planetfoss.net 2.0: Titelseite oder ein Raster gleich großer Kacheln wählst du in den Einstellungen unter Darstellung.</string>
     <string name="whatsnew_070_2">Das neue Symbol oben in Aktuell schaltet auf den Zeitstrahl: alle Beiträge nach Uhrzeit, Supernovas und Kometen stehen auf der Achse.</string>
@@ -711,6 +716,11 @@
     <string name="events_usual">Meist %1$s</string>
     <string name="events_cancelled">Abgesagt</string>
     <string name="events_next">Nächster Termin</string>
+    <string name="events_today">heute</string>
+    <string name="events_tomorrow">morgen</string>
+    <string name="events_running_until">läuft bis %1$s</string>
+    <string name="events_latest_switch">Termine auf Aktuell</string>
+    <string name="events_latest_explain">Eine Zeile mit dem nächsten Termin, über den Beiträgen. Sie erscheint, wenn ein Termin höchstens 60 Tage entfernt ist oder zu einer Reihe gehört, der du folgst.</string>
     <plurals name="events_in_days">
         <item quantity="one">in %d Tag</item>
         <item quantity="other">in %d Tagen</item>
@@ -731,5 +741,7 @@
     <string name="events_no_calendar">Keine Kalender-App gefunden</string>
     <string name="events_follow">Folgen</string>
     <string name="events_unfollow">Nicht mehr folgen</string>
+    <string name="radar_upcoming">Nächste Termine</string>
+    <string name="radar_all_events">Alle Termine</string>
     <string name="radar_events">Termine</string>
 </resources>

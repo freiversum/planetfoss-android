@@ -44,3 +44,7 @@ internal fun calendarSpan(start: String, end: String): Pair<Long, Long> {
     val b = runCatching { LocalDate.parse(end) }.getOrDefault(a).let { if (it < a) a else it }
     return a.atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli() to b.plusDays(1).atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
 }
+
+/** A single day for “runs until …”: “31.01.” or “31 Jan”. */
+internal fun eventDay(date: String, locale: Locale): String =
+    LocalDate.parse(date).format(DateTimeFormatter.ofPattern(if (locale.language == "de") "dd.MM." else "d MMM", locale))

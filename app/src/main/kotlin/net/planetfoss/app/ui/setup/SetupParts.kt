@@ -94,7 +94,7 @@ internal fun SetupBand(step: Int, steps: Int, title: String, icon: Painter) = Ni
 internal fun NightBand(kicker: String, title: String, icon: Painter, onBack: (() -> Unit)? = null) {
     Box(
         Modifier.fillMaxWidth().clip(RoundedCornerShape(bottomStart = 30.dp, bottomEnd = 30.dp)).nightSky()
-            .statusBarsPadding().padding(start = 20.dp, end = 20.dp, top = if (onBack != null) 0.dp else Space.m, bottom = 24.dp),
+            .statusBarsPadding().padding(start = Space.l, end = Space.l, top = if (onBack != null) 0.dp else Space.m, bottom = 24.dp),
     ) {
         Column(Modifier.padding(end = 84.dp), verticalArrangement = Arrangement.spacedBy(Space.xs)) {
             if (onBack != null) {
@@ -116,7 +116,7 @@ internal fun NightBand(kicker: String, title: String, icon: Painter, onBack: (()
 
 @Composable
 internal fun Lead(text: String) {
-    Text(text, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(horizontal = Space.xs, vertical = Space.xs).padding(bottom = Space.s))
+    Text(text, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = Space.xs, bottom = Space.m))
 }
 
 /** A card like the website's: light surface, hairline border, 16 dp corners; rows inside bring no colour of their own. */

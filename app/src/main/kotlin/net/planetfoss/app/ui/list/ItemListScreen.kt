@@ -120,6 +120,8 @@ fun ItemListScreen(
     /** Latest: the supernova sky (end of the row “This week in the sky”) and a logbook entry (card or marker). */
     onSky: () -> Unit = {},
     onLogbook: (String) -> Unit = {},
+    /** Latest: the event line opens the events list. */
+    onEvents: () -> Unit = {},
     /** Latest beside the detail pane: the burning supernovas, the logbook and the weekly review stand there (the situation), not on top of the list. */
     novasBeside: Boolean = false,
     vm: ItemListViewModel = hiltViewModel(),
@@ -127,6 +129,7 @@ fun ItemListScreen(
     val ui by vm.state.collectAsStateWithLifecycle()
     val homeView by vm.homeView.collectAsStateWithLifecycle()
     val timelineHint by vm.timelineHint.collectAsStateWithLifecycle()
+    val eventLine by vm.eventLine.collectAsStateWithLifecycle()
     val lang by vm.lang.collectAsStateWithLifecycle()
     val introOpen by vm.introOpen.collectAsStateWithLifecycle()
     val blocked by vm.blockedAccounts.collectAsStateWithLifecycle()
@@ -199,7 +202,7 @@ fun ItemListScreen(
                     // saved with the page: back from an article in the app's browser the list must stay where it was (19.11.)
                     var touched by rememberSaveable { mutableStateOf(false) }
                     LaunchedEffect(listState.isScrollInProgress) { if (listState.isScrollInProgress) touched = true }
-                    LaunchedEffect(burning.map { it.key }, rising?.size, logbookCard, ui.weekly != null) { if (!touched) listState.scrollToItem(0) }
+                    LaunchedEffect(burning.map { it.key }, rising?.size, logbookCard, ui.weekly != null, eventLine?.slug) { if (!touched) listState.scrollToItem(0) }
                 }
                 val head = ui.head?.takeIf { vm.target is ListTarget.Topic }
                 // a bundle: how many sources report, in which language (the website's bundle page)
@@ -216,6 +219,12 @@ fun ItemListScreen(
                     bundle?.let { b -> item(key = "bundle", span = StaggeredGridItemSpan.FullLine) { BundleHeadBox(b) } }
                     if (introOpen) item(key = "intro", span = StaggeredGridItemSpan.FullLine) {
                         IntroHint(onHelp = { vm.closeIntro(); onHelp() }, onClose = vm::closeIntro)
+                    }
+                    // the event line stands on top, above the sky: it is small, and below a supernova's card nobody would find it
+                    if (home && !novasBeside) eventLine?.let { e ->
+                        item(key = "event-line", span = StaggeredGridItemSpan.FullLine) {
+                            net.planetfoss.app.ui.events.EventLine(e, onEvents, Modifier.padding(bottom = Space.s))
+                        }
                     }
                     // D-L4: the newest burning supernova in full, further ones compact
                     // in the timeline the supernova and the comets stand on the axis, not on top

@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Termine auf Aktuell: Plan und Mockup</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600&display=swap">
+<style>
+:root{--bg:#EDEFF7;--fg:#141A3A;--muted:#586079;--line:#DCE0EE;
+ --s:#F5F6FB;--card:#fff;--cont:#EDEFF7;--tl:#DCE0EE;--tfg:#141A3A;--tm:#586079;--pri:#5A45E6;--sel:#E6E0FF;--onsel:#1B0C6B;--star:#7A5600;--nova:#FCC954}
+@media (prefers-color-scheme:dark){:root{--bg:#050A24;--fg:#F5F6FB;--muted:#8F97B5;--line:#232B55;
+ --s:#0B1026;--card:#141A3A;--cont:#1C2449;--tl:#232B55;--tfg:#F5F6FB;--tm:#8F97B5;--pri:#B3A4FF;--sel:#2A2363;--onsel:#E6E0FF;--star:#FCC954;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.55 Inter,system-ui,sans-serif;padding:32px 16px 72px}
+.wrap{max-width:1180px;margin:0 auto;display:flex;flex-direction:column;gap:56px}
+h1,h2{font-family:"Space Grotesk",system-ui,sans-serif;font-weight:600;margin:0;line-height:1.15}
+h1{font-size:34px}h2{font-size:23px}
+p{margin:0;max-width:72ch;color:var(--muted)}
+section,header{display:flex;flex-direction:column;gap:16px}
+.row{display:flex;flex-wrap:wrap;gap:32px;align-items:flex-start}
+figure{margin:0;width:360px;max-width:100%;display:flex;flex-direction:column;gap:10px}
+figcaption{font-size:14px;color:var(--muted)}figcaption b{color:var(--fg)}
+.phone{width:360px;max-width:100%;height:740px;border-radius:36px;padding:10px;background:#000}
+.screen{height:100%;border-radius:28px;overflow:hidden;background:var(--s);color:var(--tfg);display:flex;flex-direction:column;font-size:14px;line-height:1.35;position:relative}
+.bar{height:76px;flex:none;display:flex;align-items:flex-end;gap:14px;padding:0 16px 14px;background:#0B1026;color:#C9CEE3}
+.bar b{flex:1;font:600 20px "Space Grotesk",sans-serif;color:#F5F6FB}.bar b i{font-style:normal;color:#B3A4FF}
+.bar span{font-size:17px}.bar .on{background:#2A2363;border-radius:12px;padding:0 6px}
+.body{flex:1;overflow:hidden;padding:12px 12px 0;display:flex;flex-direction:column;gap:10px}
+.nav{height:62px;flex:none;display:grid;grid-template-columns:repeat(4,1fr);background:var(--card);border-top:1px solid var(--tl);font-size:11px;color:var(--tm);text-align:center;align-content:center}
+.nav .on{color:var(--pri);font-weight:600}.nav i{display:block;font-style:normal;font-size:17px}
+.c{background:var(--card);border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:6px;flex:none}
+.meta{font:400 12px "JetBrains Mono",monospace;color:var(--tm)}
+.t{font:600 15px/1.28 "Space Grotesk",sans-serif}
+.ex{font-size:13px;color:var(--tm)}
+.line{display:flex;gap:10px;align-items:flex-start}.grow{flex:1;min-width:0}
+.th{width:76px;height:57px;border-radius:8px;flex:none;background:linear-gradient(135deg,var(--r),#0B1026);display:grid;place-items:center;color:#fff}
+.chips{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.chip{border:1px solid var(--tl);border-radius:8px;padding:4px 10px;font-size:12px;font-weight:500;white-space:nowrap}
+.chip.on{background:var(--sel);color:var(--onsel);border-color:var(--sel)}
+.acts{margin-left:auto;display:flex;gap:16px;font-size:19px;color:var(--tm);line-height:1}
+.acts .g{color:var(--star)}
+.ax{display:grid;grid-template-columns:20px 1fr;gap:8px;flex:none}
+.rail{position:relative}.rail::before{content:"";position:absolute;left:9px;top:0;bottom:-10px;width:2px;background:var(--tm);opacity:.45}
+.dot{position:absolute;left:4px;top:4px;width:12px;height:12px;border-radius:6px;background:var(--r)}
+.dot.old{background:var(--s);border:2px solid var(--tm)}
+.time{font:600 13px "JetBrains Mono",monospace;margin-bottom:4px}
+.day{font:600 20px "Space Grotesk",sans-serif;padding-left:28px}
+.sheet{position:absolute;top:0;bottom:0;right:0;width:280px;background:var(--card);border-radius:24px 0 0 24px;box-shadow:-8px 0 30px rgba(0,0,0,.45);padding:44px 16px 16px;display:flex;flex-direction:column;gap:9px}
+.hr{display:grid;grid-template-columns:44px 1fr 24px;gap:8px;align-items:center;font:400 12px "JetBrains Mono",monospace;color:var(--tm)}
+.hr i{height:10px;border-radius:5px;background:var(--pri);display:block}
+.ev{display:flex;gap:12px;align-items:center}
+.cal{width:46px;flex:none;border-radius:10px;background:var(--cont);text-align:center;padding:5px 0;font:600 17px/1.1 "Space Grotesk",sans-serif}
+.cal small{display:block;font:500 10px "JetBrains Mono",monospace;color:var(--tm)}
+.strip{display:flex;gap:8px;flex:none;overflow:hidden}
+.pill{display:flex;gap:8px;align-items:center;background:var(--card);border-radius:12px;padding:6px 10px 6px 6px;white-space:nowrap;font-size:12px}
+.pill .cal{width:36px;font-size:14px;padding:3px 0}
+.h{font:600 16px "Space Grotesk",sans-serif;padding:4px 2px 0}
+.btn{border-radius:22px;padding:11px 16px;text-align:center;font-weight:600;font-size:13px;background:var(--pri);color:var(--s);flex:1}
+.btn.o{background:none;color:var(--pri);border:1px solid var(--tl)}
+.hero{background:linear-gradient(135deg,#3A2A99,#0B1026);color:#F5F6FB;border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:6px;flex:none}
+.hero .t{font-size:22px}.hero .meta{color:#C9CEE3}
+.field{background:var(--cont);border-radius:28px;padding:14px 18px;color:var(--tm);flex:none}
+.logo{width:28px;height:28px;border-radius:14px;background:var(--r);flex:none}
+.chips.one{flex-wrap:nowrap;overflow:hidden}
+.btn.s{flex:none;padding:11px 16px}
+.lnk{color:var(--pri);font-weight:600;font-size:13px}
+.day{font:600 20px "Space Grotesk",sans-serif}
+.rowev{display:flex;gap:12px;align-items:center;padding:6px 0}
+.dn{width:44px;flex:none;text-align:center;font:600 18px/1 "Space Grotesk",sans-serif}
+.dn small{display:block;font:500 10px "JetBrains Mono",monospace;color:var(--tm);margin-top:2px}
+.rowev .n{font-size:15px}
+.ind{padding-left:32px}
+.one{display:flex;gap:10px;align-items:center;background:var(--card);border-radius:16px;padding:10px 12px 10px 10px;flex:none}
+.one .cal{width:44px}
+.one .go{margin-left:auto;color:var(--pri);font-size:20px;line-height:1}
+.one .nm{font:600 14px/1.25 "Space Grotesk",sans-serif}
+.one.hot .when{color:var(--pri);font-weight:600}
+.bell{color:var(--pri);font-size:12px}
+.pills{display:flex;gap:8px;flex:none;overflow:hidden}
+.pill2{display:flex;gap:8px;align-items:center;background:var(--card);border-radius:14px;padding:8px 12px 8px 8px;white-space:nowrap;flex:none}
+.pill2 .cal{width:38px;font-size:15px}
+.more{display:flex;align-items:center;padding:0 6px;color:var(--pri);font-weight:600;font-size:13px;white-space:nowrap}
+.logb{background:linear-gradient(135deg,#5b3a43,#2a2a6a);border-radius:20px;padding:14px 16px;color:#F5F6FB;flex:none}
+.logb .meta{color:#FCC954;letter-spacing:.06em}.logb .t{font-size:18px;margin-top:4px}
+.dayh{font:600 22px "Space Grotesk",sans-serif;padding:8px 0 0 28px}
+.tl{display:grid;grid-template-columns:20px 1fr;gap:8px;flex:none}
+.cmp td{padding:6px 12px 6px 0;vertical-align:top;font-size:13.5px;color:var(--fg)}.cmp th{text-align:left;padding:6px 12px 6px 0;font-size:13px;color:var(--muted);font-weight:500}
+.cmp{border-collapse:collapse;max-width:760px}.cmp tr{border-top:1px solid var(--line)}
+</style></head><body><div class="wrap">
+<header><h1>Termine auf Aktuell</h1>
+<p>Dritter Einstieg in den Kalender, neben Entdecken und Radar. Hell oder dunkel folgt dem System. Termine von planetfoss.net (17.12.2026). Plan: <code>14-aktuell-termine-2026-12.md</code>.</p></header>
+<div id="m" class="wrap" style="gap:56px"></div></div>
+<script>
+const bar=(t,i='')=>`<div class="bar"><b>${t}</b><span>${i}</span></div>`;
+const nav=on=>`<div class="nav">${[['✦','Aktuell'],['◎','Radar'],['🧭','Entdecken'],['🔖','Gespeichert']].map((n,i)=>`<div class="${i==on?'on':''}"><i>${n[0]}</i>${n[1]}</div>`).join('')}</div>`;
+const fig=(c,i)=>`<figure><div class="phone"><div class="screen">${i}</div></div><figcaption>${c}</figcaption></figure>`;
+const sec=(h,p,f)=>`<section><h2>${h}</h2><p>${p}</p><div class="row">${f.join('')}</div></section>`;
+const hdr=bar('Planet<i>FOSS</i>','▤ &nbsp;⌕ &nbsp;🌐 &nbsp;⚙');
+const logb='<div class="logb"><div class="meta">LOGBUCH 17.12.</div><div class="t">Ruhig am Himmel</div></div>';
+const post=(t,m,r)=>`<div class="tl"><div class="rail"><span class="dot" style="--r:${r}"></span></div><div><div class="time">11:17</div><div class="c"><div class="t">${t}</div><div class="meta">${m}</div></div></div></div>`;
+const posts=post('Try the first demo for Neon Quarry, a 3D block breaker','GamingOnLinux · Gaming','#d68fc0')+post('Nextcloud: Neue Teams-Ordner bieten erweiterte Möglichkeiten','GNU/Linux.ch · Selfhosting','#8fc0b0');
+const cal=(d,m)=>`<div class="cal">${d}<small>${m}</small></div>`;
+const one=(d,m,n,w,hot,bell)=>`<div class="one${hot?' hot':''}">${cal(d,m)}<div><div class="nm">${n}${bell?' <span class="bell">🔔</span>':''}</div><div class="meta when">${w}</div></div><span class="go">›</span></div>`;
+const pills=`<div class="pills">${[['27','DEZ','CCC','in 10 Tagen'],['30','JAN','FOSDEM','in 44 Tagen'],['20','MÄR','Chemnitzer LT','in 93 Tagen']].map(e=>`<div class="pill2">${cal(e[0],e[1])}<div><div class="nm" style="font:600 13px 'Space Grotesk'">${e[2]}</div><div class="meta">${e[3]}</div></div></div>`).join('')}</div>`;
+const page=(strip)=>hdr+`<div class="body">${logb}${strip}<div class="dayh">Heute</div>${posts}</div>`+nav(0);
+document.getElementById('m').innerHTML=
+ sec('1 · Drei Möglichkeiten','Die Zeile sitzt zwischen Logbuch und Zeitstrahl, scrollt mit der Liste weg und nimmt keinen festen Platz.',[
+  fig('<b>Jetzt:</b> kein Hinweis auf Termine. Man findet den Kalender nur über Entdecken.',page('')),
+  fig('<b>A · eine Zeile (Vorschlag):</b> der nächste Termin, Tippen öffnet den Kalender. Eine gefolgte Reihe hat Vorrang und trägt die Glocke.',page(one('30','JAN','FOSDEM','30.–31.01. · in 44 Tagen',false,true))),
+  fig('<b>B · Reihe aus Karten:</b> bis zu drei Termine nebeneinander, seitlich wischbar. Mehr Auswahl, aber höher und unruhiger.',page(pills))]),
+ sec('2 · Zustände von A','Gleiche Zeile, andere Lage. Die Zeile erscheint nie ohne Inhalt.',[
+  fig('<b>Bald:</b> ab sieben Tagen vorher in der Akzentfarbe, „morgen“ und „heute“ ausgeschrieben.',page(one('27','DEZ','Chaos Communication Congress','27.–30.12. · in 10 Tagen',true,false))),
+  fig('<b>Läuft gerade:</b> während der Veranstaltung „läuft bis 31.01.“ statt der Zahl der Tage.',page(one('30','JAN','FOSDEM','läuft bis 31.01.',true,true))),
+  fig('<b>Nichts in 60 Tagen:</b> keine Zeile, Aktuell sieht aus wie heute. Gefolgte Reihe mit Datum zeigt sie trotzdem.',page(''))]),
+ `<section><h2>3 · Entscheidungsvorlage</h2><table class="cmp"><tr><th></th><th>A · eine Zeile</th><th>B · Karten</th></tr>
+ <tr><td>Höhe auf Aktuell</td><td>56 dp</td><td>64 dp, mit Rand zum Wischen</td></tr>
+ <tr><td>Auswahl</td><td>ein Termin, Rest im Kalender</td><td>bis zu drei</td></tr>
+ <tr><td>Ruhe im Zeitstrahl</td><td>hoch</td><td>mittel, zweite Reihe über dem Logbuch-Banner</td></tr>
+ <tr><td>Umsetzung</td><td>ein Composable, Daten aus <code>home</code> der Termine-Antwort</td><td>wie A, plus horizontale Liste</td></tr></table></section>`;
+</script></body></html>

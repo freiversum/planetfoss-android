@@ -201,6 +201,23 @@ class ItemListViewModel @Inject constructor(
     val homeView: StateFlow<net.planetfoss.app.data.prefs.HomeView> = settings.settings.map { it.homeView }
         .stateIn(viewModelScope, SharingStarted.Eagerly, net.planetfoss.app.data.prefs.HomeView.FRONT)
 
+    /**
+     * Latest: the event line ([pickLatestEvent]); the calendar's cached answer, no extra request. Refreshed when the language,
+     * the follows or the switch change; the calendar itself is loaded by Events and Radar.
+     */
+    val eventLine: StateFlow<net.planetfoss.app.ui.events.LatestEvent?> = if (target != ListTarget.Home) MutableStateFlow(null) else
+        combine(settings.settings.map { it.eventsOnLatest to it.contentLang }, follows.events) { (on, lang), followed -> Triple(on, lang, followed.map { it.ref }.toSet()) }
+            .flatMapLatest { (on, lang, followed) ->
+                kotlinx.coroutines.flow.flow {
+                    emit(null)
+                    if (on) {
+                        val answer = runCatching { repo.eventsOrCached(null).value }.getOrNull()
+                        emit(answer?.let { net.planetfoss.app.ui.events.pickLatestEvent(it, followed, lang, java.time.LocalDate.now()) })
+                    }
+                }
+            }
+            .stateIn(viewModelScope, SharingStarted.Eagerly, null)
+
     fun setTimeline(on: Boolean) {
         viewModelScope.launch { settings.setHomeTimeline(on) }
     }
