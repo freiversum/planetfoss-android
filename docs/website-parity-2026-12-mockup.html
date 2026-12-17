@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PlanetFOSS-App: Neues von der Website</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600&display=swap">
+<style>
+:root{--bg:#EDEFF7;--fg:#141A3A;--muted:#586079;--line:#DCE0EE;
+ --s:#F5F6FB;--card:#fff;--cont:#EDEFF7;--tl:#DCE0EE;--tfg:#141A3A;--tm:#586079;--pri:#5A45E6;--sel:#E6E0FF;--onsel:#1B0C6B;--star:#7A5600;--nova:#FCC954}
+@media (prefers-color-scheme:dark){:root{--bg:#050A24;--fg:#F5F6FB;--muted:#8F97B5;--line:#232B55;
+ --s:#0B1026;--card:#141A3A;--cont:#1C2449;--tl:#232B55;--tfg:#F5F6FB;--tm:#8F97B5;--pri:#B3A4FF;--sel:#2A2363;--onsel:#E6E0FF;--star:#FCC954;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.55 Inter,system-ui,sans-serif;padding:32px 16px 72px}
+.wrap{max-width:1180px;margin:0 auto;display:flex;flex-direction:column;gap:56px}
+h1,h2{font-family:"Space Grotesk",system-ui,sans-serif;font-weight:600;margin:0;line-height:1.15}
+h1{font-size:34px}h2{font-size:23px}
+p{margin:0;max-width:72ch;color:var(--muted)}
+section,header{display:flex;flex-direction:column;gap:16px}
+.row{display:flex;flex-wrap:wrap;gap:32px;align-items:flex-start}
+figure{margin:0;width:360px;max-width:100%;display:flex;flex-direction:column;gap:10px}
+figcaption{font-size:14px;color:var(--muted)}figcaption b{color:var(--fg)}
+.phone{width:360px;max-width:100%;height:740px;border-radius:36px;padding:10px;background:#000}
+.screen{height:100%;border-radius:28px;overflow:hidden;background:var(--s);color:var(--tfg);display:flex;flex-direction:column;font-size:14px;line-height:1.35;position:relative}
+.bar{height:76px;flex:none;display:flex;align-items:flex-end;gap:14px;padding:0 16px 14px;background:#0B1026;color:#C9CEE3}
+.bar b{flex:1;font:600 20px "Space Grotesk",sans-serif;color:#F5F6FB}.bar b i{font-style:normal;color:#B3A4FF}
+.bar span{font-size:17px}.bar .on{background:#2A2363;border-radius:12px;padding:0 6px}
+.body{flex:1;overflow:hidden;padding:12px 12px 0;display:flex;flex-direction:column;gap:10px}
+.nav{height:62px;flex:none;display:grid;grid-template-columns:repeat(4,1fr);background:var(--card);border-top:1px solid var(--tl);font-size:11px;color:var(--tm);text-align:center;align-content:center}
+.nav .on{color:var(--pri);font-weight:600}.nav i{display:block;font-style:normal;font-size:17px}
+.c{background:var(--card);border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:6px;flex:none}
+.meta{font:400 12px "JetBrains Mono",monospace;color:var(--tm)}
+.t{font:600 15px/1.28 "Space Grotesk",sans-serif}
+.ex{font-size:13px;color:var(--tm)}
+.line{display:flex;gap:10px;align-items:flex-start}.grow{flex:1;min-width:0}
+.th{width:76px;height:57px;border-radius:8px;flex:none;background:linear-gradient(135deg,var(--r),#0B1026);display:grid;place-items:center;color:#fff}
+.chips{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.chip{border:1px solid var(--tl);border-radius:8px;padding:4px 10px;font-size:12px;font-weight:500;white-space:nowrap}
+.chip.on{background:var(--sel);color:var(--onsel);border-color:var(--sel)}
+.acts{margin-left:auto;display:flex;gap:16px;font-size:19px;color:var(--tm);line-height:1}
+.acts .g{color:var(--star)}
+.ax{display:grid;grid-template-columns:20px 1fr;gap:8px;flex:none}
+.rail{position:relative}.rail::before{content:"";position:absolute;left:9px;top:0;bottom:-10px;width:2px;background:var(--tm);opacity:.45}
+.dot{position:absolute;left:4px;top:4px;width:12px;height:12px;border-radius:6px;background:var(--r)}
+.dot.old{background:var(--s);border:2px solid var(--tm)}
+.time{font:600 13px "JetBrains Mono",monospace;margin-bottom:4px}
+.day{font:600 20px "Space Grotesk",sans-serif;padding-left:28px}
+.sheet{position:absolute;top:0;bottom:0;right:0;width:280px;background:var(--card);border-radius:24px 0 0 24px;box-shadow:-8px 0 30px rgba(0,0,0,.45);padding:44px 16px 16px;display:flex;flex-direction:column;gap:9px}
+.hr{display:grid;grid-template-columns:44px 1fr 24px;gap:8px;align-items:center;font:400 12px "JetBrains Mono",monospace;color:var(--tm)}
+.hr i{height:10px;border-radius:5px;background:var(--pri);display:block}
+.ev{display:flex;gap:12px;align-items:center}
+.cal{width:46px;flex:none;border-radius:10px;background:var(--cont);text-align:center;padding:5px 0;font:600 17px/1.1 "Space Grotesk",sans-serif}
+.cal small{display:block;font:500 10px "JetBrains Mono",monospace;color:var(--tm)}
+.strip{display:flex;gap:8px;flex:none;overflow:hidden}
+.pill{display:flex;gap:8px;align-items:center;background:var(--card);border-radius:12px;padding:6px 10px 6px 6px;white-space:nowrap;font-size:12px}
+.pill .cal{width:36px;font-size:14px;padding:3px 0}
+.h{font:600 16px "Space Grotesk",sans-serif;padding:4px 2px 0}
+.btn{border-radius:22px;padding:11px 16px;text-align:center;font-weight:600;font-size:13px;background:var(--pri);color:var(--s);flex:1}
+.btn.o{background:none;color:var(--pri);border:1px solid var(--tl)}
+.hero{background:linear-gradient(135deg,#3A2A99,#0B1026);color:#F5F6FB;border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:6px;flex:none}
+.hero .t{font-size:22px}.hero .meta{color:#C9CEE3}
+.field{background:var(--cont);border-radius:28px;padding:14px 18px;color:var(--tm);flex:none}
+.logo{width:28px;height:28px;border-radius:14px;background:var(--r);flex:none}
+</style></head><body><div class="wrap">
+<header><h1>Neues von planetfoss.net für die App</h1>
+<p>Entwürfe zum Plan <code>12-website-parity-2026-12.md</code>. Hell oder dunkel folgt dem System. Beiträge, Quellen und Zahlen sind erfunden bzw. gekürzt; die Termine stammen von planetfoss.net (17.12.2026).</p></header>
+<div id="m" class="wrap" style="gap:56px"></div>
+</div>
+<script>
+const bar=(title,icons='⌕ &nbsp;🌐 &nbsp;⚙')=>`<div class="bar"><b>${title}</b><span>${icons}</span></div>`;
+const nav=on=>`<div class="nav">${[['✦','Aktuell'],['◎','Radar'],['🧭','Entdecken'],['🔖','Gemerkt']].map((n,i)=>`<div class="${i==on?'on':''}"><i>${n[0]}</i>${n[1]}</div>`).join('')}</div>`;
+const fig=(cap,inner,extra='')=>`<figure><div class="phone"><div class="screen">${inner}${extra}</div></div><figcaption>${cap}</figcaption></figure>`;
+const sec=(h,p,figs)=>`<section><h2>${h}</h2><p>${p}</p><div class="row">${figs.join('')}</div></section>`;
+const posts=[
+ {r:'#2B5FD9',rn:'Desktop',src:'GNOME Blog · 14:05',t:'GNOME 50.2 bringt flüssigere Animationen auf alter Hardware',ex:'Das Punktrelease behebt Ruckler beim Arbeitsflächenwechsel und zwei Abstürze.',stars:3},
+ {r:'#C2283A',rn:'Security & Privacy',src:'Linuxiac · 13:40',t:'OpenSSH schließt Lücke im Agent-Forwarding',ex:'Betroffen sind Versionen seit 2024; Updates stehen bereit.',stars:0},
+ {r:'#B02E8A',rn:'Gaming',src:'GamingOnLinux Video · 12:55',t:'Proton 12 im Test: Zehn Spiele, die jetzt laufen',ex:'',stars:1,v:true}];
+const card=(p,neu)=>{const chips=neu?`<span class="chip">${p.rn}</span>`:`<span class="chip">${p.rn}</span>${p.v?'<span class="chip">Video</span>':''}`;
+ const star=neu&&p.stars?'<span class="g">☆</span>':'<span>☆</span>';
+ return `<div class="c"><div class="meta">${p.src}${p.stars?' · ★ '+p.stars:''}</div><div class="line"><div class="t grow">${p.t}</div><div class="th" style="--r:${p.r}">${p.v?'▶':''}</div></div>${p.ex&&!p.short?`<div class="ex">${p.ex}</div>`:''}<div class="chips">${chips}<span class="acts">${star}<span>🔖</span><span>⋮</span></span></div></div>`};
+const small=p=>`<div class="c"><div class="line"><div class="grow" style="display:flex;flex-direction:column;gap:6px"><div class="t">${p.t}</div><div class="meta">${p.src.split(' · ')[0]} · <span style="color:${p.r}">${p.rn}</span></div></div><div class="th" style="--r:${p.r}">${p.v?'▶':''}</div><span class="acts" style="margin:0;flex-direction:column;gap:10px">${p.stars?`<span class="g">☆</span>`:'<span>☆</span>'}</span></div></div>`;
+const axis=(p,body,old)=>`<div class="ax"><div class="rail"><span class="dot ${old?'old':''}" style="--r:${p.r}"></span></div><div><div class="time">${p.src.split(' · ')[1]}</div>${body}</div></div>`;
+const two=[{...posts[0],short:true},posts[2],posts[1]].map((p,i)=>i==1?{...p,src:'GamingOnLinux Video · 13:52'}:p);
+const tl=(mode,extra)=>bar('Planet<i>FOSS</i>',(extra?'<span class="on">☷</span> <span>▤</span>':'<span class="on">☷</span>')+' &nbsp;⌕ &nbsp;🌐 &nbsp;⚙')+`<div class="body"><div class="day">Heute</div>${(mode==='small'?[...posts,{...posts[0],src:'9to5Linux · 12:10',t:'Mesa 27.0 erscheint mit neuem Vulkan-Treiber',stars:0,r:'#C2410C',rn:'Kernel'},{...posts[1],src:'Kuketz-Blog · 11:30',t:'Messenger im Vergleich: Was 2027 zählt',stars:2}]:two).map(p=>axis(p,mode==='old'?card(p,false):mode==='small'?small(p):card(p,true),mode==='old')).join('')}</div>`+nav(0);
+const hours=[['14 Uhr',9],['13 Uhr',14],['12 Uhr',11],['11 Uhr',7],['10 Uhr',12],['9 Uhr',8],['8 Uhr',5],['7 Uhr',2]];
+const sheet=`<div class="sheet"><div class="h">Beiträge je Stunde</div>${hours.map(h=>`<div class="hr"><span>${h[0]}</span><i style="width:${h[1]*7}%"></i><span>${h[1]}</span></div>`).join('')}<div class="h">Filtern</div><div class="chips"><span class="chip on">Nur mein Radar</span><span class="chip">Desktop</span><span class="chip">Kernel</span><span class="chip">Security</span><span class="chip">Distros</span><span class="chip">Gaming</span></div></div>`;
+const cal=(d,m)=>`<div class="cal">${d}<small>${m}</small></div>`;
+const ev=(d,m,n,sub,star)=>`<div class="c"><div class="ev">${cal(d,m)}<div class="grow"><div class="t">${n}</div><div class="meta">${sub}</div></div><span class="acts"><span class="${star?'g':''}">${star?'★':'☆'}</span></span></div></div>`;
+const strip=`<div class="strip">${[['27','DEZ','Chaos Congress','in 10 Tagen'],['30','JAN','FOSDEM','in 44 Tagen'],['20','MÄR','Chemnitzer LT','in 93 Tagen']].map(e=>`<div class="pill">${cal(e[0],e[1])}<div><b>${e[2]}</b><div class="meta">${e[3]}</div></div></div>`).join('')}</div>`;
+const latest=withStrip=>bar('Planet<i>FOSS</i>','▤ &nbsp;⌕ &nbsp;🌐 &nbsp;⚙')+`<div class="body">${withStrip?strip:''}<div class="hero"><div class="meta">✦ Supernova · vor 2 Stunden</div><div class="t">Raspberry Pi 6</div><div class="meta">7 Beiträge · 5 Quellen</div></div>${posts.map(p=>card(p,true)).join('')}</div>`+nav(0);
+const discover=bar('Entdecken','🌐 &nbsp;⚙')+`<div class="body" style="gap:4px"><div class="field">⌕ Beiträge, Themen und Quellen</div>${[['✦','Supernovas','Die letzten sieben Tage'],['☀','Logbuch','Jeden Morgen um 6 Uhr'],['▦','Wochenrückblick','Was die Woche bewegt hat'],['📅','Termine','Chaos Congress in 10 Tagen'],['★','Sternstunden','Von Lesern markiert'],['▶','Videos','']].map(x=>`<div class="line" style="padding:11px 6px;${x[1]==='Termine'?'background:var(--sel);color:var(--onsel);border-radius:14px':''}"><span style="width:28px;font-size:18px">${x[0]}</span><div><div style="font-size:16px">${x[1]}</div><div class="ex">${x[2]}</div></div></div>`).join('')}</div>`+nav(2);
+const events=bar('← &nbsp;Termine','⚙')+`<div class="body" style="gap:8px"><div class="chips"><span class="chip on">Alle</span><span class="chip">DACH</span><span class="chip">Europa</span><span class="chip">Welt</span><span class="chip">Online</span></div><div class="h">Dezember 2026</div>${ev('27','DEZ','40. Chaos Communication Congress','Hamburg · bis 30.12.',true)}<div class="h">Januar 2027</div>${ev('3','JAN','Digital Independence Day','viele Orte')}${ev('20','JAN','Univention Summit 2027','Bremen')}${ev('28','JAN','European Open Source Awards','Brüssel')}${ev('30','JAN','FOSDEM 2027','Brüssel',true)}<div class="h">Februar 2027</div>${ev('1','FEB','Config Management Camp','Gent')}</div>`+nav(2);
+const event=bar('← &nbsp;FOSDEM','🔔 &nbsp;⋮')+`<div class="body"><div class="hero"><div class="meta">Konferenz · Brüssel · Europa</div><div class="t">FOSDEM 2027</div><div>30.–31. Januar 2027</div><div class="meta">in 44 Tagen</div></div><div class="line" style="gap:8px"><div class="btn">In den Kalender</div><div class="btn o">Zur Website</div></div><div class="c"><div class="ex">Europas großes Entwicklertreffen für freie Software: kostenlos, ohne Anmeldung, mit hunderten Vorträgen an einem Wochenende.</div></div><div class="h">Was zuletzt geschah</div><div class="c"><div class="meta">Call for Papers · FOSDEM · 12.11.</div><div class="t">Devrooms für 2027 stehen fest</div></div><div class="h">Beiträge</div><div class="c"><div class="meta">LWN · 8.12.</div><div class="t">What to expect from FOSDEM 2027</div></div></div>`+nav(2);
+const radar=bar('Radar')+`<div class="body"><div class="h">Deine Termine</div>${ev('27','DEZ','Chaos Communication Congress','in 10 Tagen · Hamburg',true)}${ev('30','JAN','FOSDEM','in 44 Tagen · Brüssel',true)}<div class="h">Neu bei deinen Themen</div>${[posts[0],posts[1]].map(p=>card(p,true)).join('')}</div>`+nav(1);
+const srcRow=(c,n,m)=>`<div class="line" style="align-items:center;padding:8px 4px"><span class="logo" style="--r:${c}"></span><div class="grow"><div style="font-size:15px">${n}</div><div class="meta">${m}</div></div></div>`;
+const sources=bar('← &nbsp;Quellen','')+`<div class="body" style="gap:8px"><div class="field">⌕ linux|</div><div class="chips"><span class="chip">♥ Unterstützbar</span><span class="chip on">✓ Aktiv in 7 Tagen</span></div><div class="h">Magazine &amp; Verlage · 3</div>${srcRow('#2B5FD9','9to5Linux','EN · 31 Beiträge diese Woche')}${srcRow('#4B3FCF','Linuxiac','EN · 22 Beiträge diese Woche')}${srcRow('#C2410C','LinuxNews','DE · 18 Beiträge diese Woche')}<div class="h">Blogs · 2</div>${srcRow('#CC3322','Linux und Ich','DE · 6 Beiträge diese Woche')}${srcRow('#0A6F92','LinuxPULSE','EN · 2 Beiträge diese Woche')}</div>`;
+const community=bar('← &nbsp;Community &amp; Events','🔔 &nbsp;⋮')+`<div class="body"><div class="chips"><span class="chip">Alle</span><span class="chip on">Veranstaltungen</span><span class="chip">Projekte &amp; Menschen</span><span class="chip">Szene</span></div><div class="h">Demnächst</div>${ev('27','DEZ','Chaos Communication Congress','Hamburg')}${ev('3','JAN','Digital Independence Day','viele Orte')}<div class="h">Beiträge</div>${[['CCC · 15.12.','Fahrplan für den 40C3 ist online'],['gnulinux.ch · 14.12.','Linuxtag sucht Vorträge für das Frühjahr'],['FSFE · 12.12.','Treffen der lokalen Gruppen im Januar']].map(x=>`<div class="c"><div class="meta">${x[0]}</div><div class="t">${x[1]}</div></div>`).join('')}</div>`+nav(2);
+
+document.getElementById('m').innerHTML=
+ sec('1 · Kleine Dinge, ohne Server (0.7.1)','Rubrikfarbe am Zeitstrahl und im Raster, goldener Umriss ab einem Leserstern, Videos ohne eigenes „Video“-Schild.',[
+  fig('<b>Heute</b> (0.7.0): grauer Ring, grauer Stern, „Video“ neben der Rubrik.',tl('old')),
+  fig('<b>Neu:</b> Punkt in Rubrikfarbe, Stern golden ab ★ 1, Video zeigt nur die Rubrik.',tl('full')),
+  fig('<b>Quellen:</b> Suchfeld und „Aktiv in 7 Tagen“.',sources)])+
+ sec('2 · Zeitstrahl','Entscheidung D2: volle oder knappe Karte. Videos im Strahl und der Kompass brauchen eine neue API.',[
+  fig('<b>D2 · knapp</b> (Empfehlung): ohne Anriss und Chips, etwa doppelt so viele Beiträge. Merken und Teilen per langem Druck.',tl('small')),
+  fig('<b>Kompass:</b> Blatt aus dem zweiten Symbol oben. Stunde antippen springt dorthin.',tl('small',true),sheet)])+
+ sec('3 · Termine (0.8.0)','Kalender, Reihenseite und eigene Auswahl wie auf der Website. Die Auswahl bleibt auf dem Handy.',[
+  fig('<b>Entdecken:</b> neuer Eintrag „Termine“.',discover),
+  fig('<b>Kalender</b> nach Monaten, ★ = gefolgt.',events),
+  fig('<b>Reihe:</b> „In den Kalender“ ohne neue Berechtigung, Glocke zum Folgen.',event),
+  fig('<b>Radar:</b> gefolgte Reihen mit Abstand.',radar)])+
+ sec('D1 · Termine auf „Aktuell“?','A zeigt eine Zeile, B lässt die Startansicht wie sie ist.',[
+  fig('<b>A</b> (Empfehlung): eine Zeile zum Wischen (hier eine Beispielauswahl; DI.DAY gehört wie auf der Website nicht zum Standard), nur wenn etwas in 60 Tagen ansteht oder du Reihen folgst.',latest(true)),
+  fig('<b>B:</b> Termine nur unter Entdecken und im Radar.',latest(false))])+
+ sec('4 · Community &amp; Events (nebenbei)','Die vier Filter der Website.',[fig('<b>Filter „Veranstaltungen“</b> mit „Demnächst“ darüber.',community)]);
+</script></body></html>

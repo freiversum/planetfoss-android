@@ -64,15 +64,24 @@ class FollowChecker @Inject constructor(
         val lang = s.contentLang
         var failed = 0
         var news = 0
-        for (f in follows) {
+        for (listed in follows) {
+            var f = listed
             // switched off for this follow (rubrics by default): Radar asks the API itself, nothing to check here
             if (f.level == FollowEntity.LEVEL_OFF) continue
             val target = FollowRepository.targetOf(f.kind, f.ref) ?: continue
-            val items = try {
-                feed.firstPage(target, lang).items
+            val answer = try {
+                feed.firstPage(target, lang)
             } catch (e: ApiException) {
                 failed++
                 continue
+            }
+            val items = answer.items
+            // a renamed source: the API answers its old slug with the new one; the follow moves along (website 7.12.2026)
+            val src = answer.source
+            if (f.kind == FollowRepository.SOURCE && src != null && src.slug != f.ref) {
+                dao.renameSource(f.ref, src.slug, src.name)
+                dao.dropSource(f.ref)
+                f = f.copy(ref = src.slug, label = src.name)
             }
             val fresh = newer(items, f.lastSeen, f.knownIds()).filter { f.level != FollowEntity.LEVEL_IMPORTANT || important(it) }
             val known = items.joinToString(",") { it.id.toString() }

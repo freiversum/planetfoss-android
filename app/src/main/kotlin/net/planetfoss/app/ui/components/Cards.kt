@@ -225,15 +225,20 @@ fun ItemCard(item: Item, modifier: Modifier = Modifier, lead: Boolean = false) {
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.weight(1f),
                     )
-                    if (!lead && img != null) {
+                    // a video without a picture gets the source's motif with the play sign (website 16.12.2026)
+                    if (!lead && (img != null || item.isVideo)) {
                         Box(Modifier.padding(top = Space.xxs), contentAlignment = Alignment.Center) {
-                            AsyncImage(
-                                model = img.small,
-                                contentDescription = null,
-                                contentScale = if (img.fit) ContentScale.Fit else ContentScale.Crop,
-                                modifier = Modifier.width(ThumbWidth).aspectRatio(4f / 3f).clip(Radius.s)
-                                    .background(MaterialTheme.colorScheme.surfaceContainerHighest),
-                            )
+                            if (img != null) {
+                                AsyncImage(
+                                    model = img.small,
+                                    contentDescription = null,
+                                    contentScale = if (img.fit) ContentScale.Fit else ContentScale.Crop,
+                                    modifier = Modifier.width(ThumbWidth).aspectRatio(4f / 3f).clip(Radius.s)
+                                        .background(MaterialTheme.colorScheme.surfaceContainerHighest),
+                                )
+                            } else {
+                                SourceMotif(item, Modifier.width(ThumbWidth).aspectRatio(4f / 3f).clip(Radius.s), compact = true)
+                            }
                             if (item.isVideo) PlayMark(36.dp)
                         }
                     }
@@ -256,10 +261,11 @@ fun ItemCard(item: Item, modifier: Modifier = Modifier, lead: Boolean = false) {
             FlowRow(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(Space.s), maxLines = 1) {
                 item.topic?.let { t -> ChipTag(t.label, t.supernova) { actions.topic(t) } }
                 item.categories.firstOrNull()?.let { c -> ChipTag(c.name, false) { actions.rubric(c) } }
-                if (item.isVideo) ChipTag(stringResource(R.string.video), false, onClick = null)
+                // the play sign marks a video; the word only stands for one without a rubric (website 16.12.2026)
+                if (item.isVideo && item.categories.isEmpty()) ChipTag(stringResource(R.string.video), false, onClick = null)
             }
             Hint(stringResource(if (item.id in stars.mine) R.string.unstar else R.string.star) + " (S)") {
-                StarButton(item.id in stars.mine, item.id in stars.busy) { actions.toggleStar(item) }
+                StarButton(item.id in stars.mine, item.id in stars.busy, readers = stars.count(item) > 0) { actions.toggleStar(item) }
             }
             Hint(stringResource(if (saved) R.string.unsave else R.string.save) + " (B)") {
                 IconButton(onClick = { actions.toggleSave(item) }) {
@@ -317,12 +323,16 @@ fun GridCard(item: Item, modifier: Modifier = Modifier) {
             }
         }
         Column(Modifier.padding(start = Space.m, end = Space.m, top = Space.s, bottom = Space.s), verticalArrangement = Arrangement.spacedBy(Space.xs)) {
-            Text(
-                rubric?.name ?: item.topic?.label ?: "",
-                style = MaterialTheme.typography.labelMedium,
-                color = rubric?.let { net.planetfoss.app.ui.theme.rubricColor(it.slug) } ?: MaterialTheme.colorScheme.primary,
-                maxLines = 1, overflow = TextOverflow.Ellipsis,
-            )
+            val rubricTint = rubric?.let { net.planetfoss.app.ui.theme.rubricInk(it.slug) } ?: MaterialTheme.colorScheme.primary
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.xs)) {
+                if (rubric != null) Box(Modifier.size(8.dp).clip(RoundedCornerShape(2.dp)).background(rubricTint))
+                Text(
+                    rubric?.name ?: item.topic?.label ?: "",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = rubricTint,
+                    maxLines = 1, overflow = TextOverflow.Ellipsis,
+                )
+            }
             Text(item.title, style = MaterialTheme.typography.titleSmall, maxLines = 3, minLines = 3, overflow = TextOverflow.Ellipsis)
             Row(verticalAlignment = Alignment.CenterVertically) {
                 // half a phone is too narrow for “vor 1 Stunde” and a name: the clock time today, the date before
@@ -332,6 +342,67 @@ fun GridCard(item: Item, modifier: Modifier = Modifier) {
                     Text(" · " + shortTime(item.publishedAt), style = MetaStyle, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, softWrap = false)
                 }
                 Box(Modifier.size(0.dp)) { ItemMenu(item, actions, menu) }
+            }
+        }
+    }
+}
+
+/**
+ * A post on the timeline's axis, calm like the website's (16.12.2026): title, source and rubric, a small picture and the
+ * star – no teaser, no chips, no bookmark and menu buttons. Long press (or right click) opens the menu with save, share and
+ * copy; a tap opens the article.
+ */
+@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
+@Composable
+fun TimelineCard(item: Item, modifier: Modifier = Modifier) {
+    val actions = LocalItemActions.current
+    val stars = LocalStars.current
+    val menu = remember { mutableStateOf(false) }
+    val img = item.image
+    val rubric = item.categories.firstOrNull()
+    val fresh = net.planetfoss.app.data.SeenRepository.isNew(item.publishedAt.toEpochMilli(), LocalNewSince.current)
+    val n = stars.count(item)
+    Card(
+        modifier = modifier.fillMaxWidth().clip(Radius.card).openBeside("article:" + item.url)
+            .combinedClickable(onClick = { actions.openItem(item) }, onLongClick = { menu.value = true }),
+        shape = Radius.card,
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+    ) {
+        Column(Modifier.padding(start = Space.l, top = Space.m, bottom = Space.m, end = Space.xs), verticalArrangement = Arrangement.spacedBy(Space.xs)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(Space.m), verticalAlignment = Alignment.Top) {
+                Text(item.title, style = MaterialTheme.typography.titleSmall, maxLines = 4, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+                if (img != null || item.isVideo) {
+                    Box(contentAlignment = Alignment.Center) {
+                        if (img != null) {
+                            AsyncImage(
+                                model = img.small, contentDescription = null,
+                                contentScale = if (img.fit) ContentScale.Fit else ContentScale.Crop,
+                                modifier = Modifier.width(76.dp).aspectRatio(4f / 3f).clip(Radius.s).background(MaterialTheme.colorScheme.surfaceContainerHighest),
+                            )
+                        } else {
+                            SourceMotif(item, Modifier.width(76.dp).aspectRatio(4f / 3f).clip(Radius.s), compact = true)
+                        }
+                        if (item.isVideo) PlayMark(28.dp)
+                    }
+                }
+                Box {
+                    Hint(stringResource(if (item.id in stars.mine) R.string.unstar else R.string.star) + " (S)") {
+                        StarButton(item.id in stars.mine, item.id in stars.busy, readers = n > 0) { actions.toggleStar(item) }
+                    }
+                    Box(Modifier.size(0.dp)) { ItemMenu(item, actions, menu, withSave = true) }
+                }
+            }
+            // source and rubric under title, picture and star across the whole card, so neither name is cut to a stub
+            Row(Modifier.padding(end = Space.m), horizontalArrangement = Arrangement.spacedBy(Space.xs), verticalAlignment = Alignment.CenterVertically) {
+                if (fresh) NewMark()
+                Text(item.source.name, style = MetaStyle, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1,
+                    overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
+                if (rubric != null) {
+                    Text("·", style = MetaStyle, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(rubric.name, style = MetaStyle, color = net.planetfoss.app.ui.theme.rubricInk(rubric.slug) ?: MaterialTheme.colorScheme.primary,
+                        maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
+                }
+                if (n > 0) Text("★ $n", style = MetaStyle, color = MaterialTheme.colorScheme.tertiary, maxLines = 1, softWrap = false)
             }
         }
     }
@@ -362,7 +433,7 @@ private fun BundleReports(also: List<BundleReport>, onOpen: (String) -> Unit, on
 }
 
 @Composable
-private fun ItemMenu(item: Item, actions: ItemActions, state: androidx.compose.runtime.MutableState<Boolean>) {
+private fun ItemMenu(item: Item, actions: ItemActions, state: androidx.compose.runtime.MutableState<Boolean>, withSave: Boolean = false) {
     val context = LocalContext.current
     var open by state
     Box {
@@ -370,6 +441,15 @@ private fun ItemMenu(item: Item, actions: ItemActions, state: androidx.compose.r
             IconButton(onClick = { open = true }) { Icon(Icons.Filled.MoreVert, stringResource(R.string.more_actions)) }
         }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            // the compact timeline card has no bookmark button: saving lives in the menu (long press)
+            if (withSave) {
+                val saved = item.id in LocalSavedIds.current
+                DropdownMenuItem(
+                    text = { Text(stringResource(if (saved) R.string.unsave else R.string.save)) },
+                    leadingIcon = { Icon(painterResource(if (saved) R.drawable.ic_bookmark else R.drawable.ic_bookmark_border), null) },
+                    onClick = { open = false; actions.toggleSave(item) },
+                )
+            }
             DropdownMenuItem(
                 text = { Text(stringResource(R.string.share)) },
                 leadingIcon = { Icon(Icons.Filled.Share, null) },
@@ -454,13 +534,14 @@ fun NewMark(modifier: Modifier = Modifier) {
  */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-private fun StarButton(starred: Boolean, busy: Boolean, onClick: () -> Unit) {
+private fun StarButton(starred: Boolean, busy: Boolean, readers: Boolean = false, onClick: () -> Unit) {
     val label = stringResource(if (busy) R.string.star_busy else if (starred) R.string.unstar else R.string.star)
     IconButton(onClick = onClick, enabled = !busy, modifier = Modifier.semantics { contentDescription = label }) {
         when {
             busy -> androidx.compose.material3.LoadingIndicator(Modifier.size(24.dp))
             starred -> Icon(Icons.Filled.Star, null, tint = MaterialTheme.colorScheme.tertiary)
-            else -> Icon(painterResource(R.drawable.ic_star_border), null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+            // from one reader's star on the outline is gold, your own star is filled (website 16.12.2026)
+            else -> Icon(painterResource(R.drawable.ic_star_border), null, tint = if (readers) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }

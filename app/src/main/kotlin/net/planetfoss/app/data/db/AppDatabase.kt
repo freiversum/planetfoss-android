@@ -277,6 +277,13 @@ interface FollowDao {
     @Query("UPDATE follow SET lastSeen = MAX(lastSeen, :at), known = :known WHERE kind = :kind AND ref = :ref")
     suspend fun seen(kind: String, ref: String, at: Long, known: String)
 
+    /** A renamed source (the API answers `source/<old>` with the new slug): the follow moves to it; when both are followed the old one is dropped. */
+    @Query("UPDATE OR IGNORE follow SET ref = :new, label = :label WHERE kind = 'source' AND ref = :old")
+    suspend fun renameSource(old: String, new: String, label: String)
+
+    @Query("DELETE FROM follow WHERE kind = 'source' AND ref = :old")
+    suspend fun dropSource(old: String)
+
     /** New notification level; everything up to [now] counts as known, so switching on announces nothing old. */
     @Query("UPDATE follow SET level = :level, lastSeen = MAX(lastSeen, :now), known = '' WHERE kind = :kind AND ref = :ref")
     suspend fun setLevel(kind: String, ref: String, level: Int, now: Long)

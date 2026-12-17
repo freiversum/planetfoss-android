@@ -152,6 +152,9 @@
     <string name="sources_title">The solar system</string>
     <string name="sources_hint">All sources PlanetFOSS reads, by kind</string>
     <string name="sources_support_filter">Can be supported</string>
+    <string name="sources_search_hint">Search sources, e.g. “kde” or “heise”</string>
+    <string name="sources_active_filter">Active in 7 days</string>
+    <string name="sources_none">No source matches.</string>
     <string name="sources_can_support">Can be supported</string>
     <string name="topic_since">since %1$s</string>
     <string name="part_of">Part of: %1$s</string>

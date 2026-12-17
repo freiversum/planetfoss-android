@@ -5,6 +5,24 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+- Source directory: a search field (name and slug, case, accents and separators do not matter) and the chip "Active in
+  7 days", as on the website's /quellen/ since 15.12.2026.
+
+### Changed
+- Rubric names and timeline dots are lightened on dark surfaces so they stay readable; the source line of a timeline card spans the whole card.
+- Timeline (website, 16.12.2026): the dot on the axis carries the post's rubric colour; posts are calm cards – title,
+  source, rubric and star, a small picture, no teaser, chips or bookmark and menu buttons. Long press (or right click)
+  opens the menu, which now also saves the post. Grid tiles show a dot before the rubric.
+- The star is outlined in gold as soon as a reader has starred the post; your own star stays filled.
+- Videos no longer carry a "Video" chip when they have a rubric; a video without a picture shows its source's motif with
+  the play sign.
+
+### Fixed
+- A followed source that planetfoss.net renamed (it answers the old slug with the new one) keeps its follow: the check
+  moves it to the new slug. A renamed source that is only hidden is not covered yet (needs `old_slugs` in the API,
+  `docs/12-website-parity-2026-12.md` C6).
+
 ## [0.7.0] - 2026-12-06
 
 ### Added

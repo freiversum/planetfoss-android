@@ -139,6 +139,27 @@ class SavedAndMigrationTest {
         assertEquals(true, important(item(3).copy(bundle = net.planetfoss.core.api.Bundle(7, listOf(report, report)))))
     }
 
+    /** 7.12.: planetfoss.net renames sources and answers the old slug with the new one; a followed source moves along. */
+    @Test
+    fun aRenamedFollowedSourceMovesToTheNewSlug() = runTest {
+        val db = Room.inMemoryDatabaseBuilder(ApplicationProvider.getApplicationContext(), AppDatabase::class.java).allowMainThreadQueries().build()
+        val dao = db.followDao()
+        fun f(ref: String, label: String) = net.planetfoss.app.data.db.FollowEntity("source", ref, label, 5L, 5L)
+        dao.insert(f("nachbelichtet-com", "nachbelichtet.com"))
+        dao.insert(f("other", "Other"))
+        dao.renameSource("nachbelichtet-com", "fricklr", "fricklr")
+        dao.dropSource("nachbelichtet-com")
+        assertEquals(listOf("fricklr", "other"), dao.all().map { it.ref }.sorted())
+        assertEquals("fricklr", dao.all().first { it.ref == "fricklr" }.label)
+        // both followed: the old one goes, the new one stays
+        dao.insert(f("old", "Old"))
+        dao.insert(f("new", "New"))
+        dao.renameSource("old", "new", "New")
+        dao.dropSource("old")
+        assertEquals(listOf("fricklr", "new", "other"), dao.all().map { it.ref }.sorted())
+        db.close()
+    }
+
     @Test
     fun migrationToVersion3KeepsSavedItemsAndAddsStars() {
         helper.createDatabase("m3.db", 2).apply {

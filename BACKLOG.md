@@ -213,3 +213,13 @@
 - [ ] Check supernova and comet blocks on the phone once something burns (unit-tested, not yet seen live)
 - [ ] Release only together with or after the website 2.0 going live (same palette and views on both)
 
+
+## Website parity, December 2026
+Plan `docs/12-website-parity-2026-12.md`, mockups `docs/website-parity-2026-12-mockup.html`.
+- [x] Decided 2026-12-17: D1 = a line on Latest (only with an event within 60 days or a followed series), D2 = compact timeline cards
+- [x] (built 2026-12-17, not released) 0.7.1: rubric dots, compact timeline card (timeline, grid), golden star from one star, videos without the "Video" chip, source search and "active in 7 days", renamed followed sources
+- [x] 0.7.1 checked in the emulator 2026-12-17 (timeline light and dark, long press menu, gold stars, video without picture, source search with chips); fixed there: source and rubric line on the timeline card now spans the card, filter chips wrap as a group
+- [x] 0.7.1 on the Pixel 10 (QA variant, light and dark, long press menu); rubric names and dots are lightened on dark surfaces (`rubricInk`)
+- [ ] Release 0.7.1 (`tools/release-commit.sh 0.7.1`, fastlane changelog, What's-new texts) after Christoph's go
+- [ ] 0.8.0: events (API `events`, `event/<slug>` on planetfoss.net first), follow a series, add to calendar
+- [ ] 0.9.0: timeline API with videos and hour counts (for the compass item under "Website 2.0 in the app"), community filters, search order "newest", renamed hidden sources (`old_slugs`)

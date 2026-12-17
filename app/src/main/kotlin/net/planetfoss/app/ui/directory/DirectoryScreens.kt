@@ -23,7 +23,10 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
@@ -169,20 +172,45 @@ fun TopicsScreen(onBack: () -> Unit, onTopic: (TopicRef) -> Unit, vm: TopicsView
 fun SourcesScreen(onBack: () -> Unit, onSource: (Source) -> Unit, vm: SourcesViewModel = hiltViewModel()) {
     val state by vm.state.collectAsStateWithLifecycle()
     var supportOnly by rememberSaveable { mutableStateOf(false) }
+    var activeOnly by rememberSaveable { mutableStateOf(false) }
+    var query by rememberSaveable { mutableStateOf("") }
     DirectoryScaffold(stringResource(R.string.sources_title), onBack, state, vm::refresh) { data ->
         LazyColumn(contentPadding = PaddingValues(bottom = Space.l), horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxSize()) {
             item(key = "filter") {
-                Row(Modifier.widthIn(max = ContentMaxWidth).fillMaxWidth().padding(horizontal = Space.l, vertical = Space.s)) {
-                    FilterChip(
-                        selected = supportOnly,
-                        onClick = { supportOnly = !supportOnly },
-                        label = { Text(stringResource(R.string.sources_support_filter)) },
-                        leadingIcon = { Icon(Icons.Filled.Favorite, null, Modifier.size(18.dp)) },
+                Column(Modifier.widthIn(max = ContentMaxWidth).fillMaxWidth().padding(horizontal = Space.l, vertical = Space.s), verticalArrangement = Arrangement.spacedBy(Space.s)) {
+                    // search as on the website's source directory (15.12.2026): name and address, umlauts and case do not matter
+                    OutlinedTextField(
+                        value = query, onValueChange = { query = it }, singleLine = true,
+                        placeholder = { Text(stringResource(R.string.sources_search_hint)) },
+                        leadingIcon = { Icon(Icons.Filled.Search, null) },
+                        trailingIcon = if (query.isEmpty()) null else ({
+                            IconButton(onClick = { query = "" }) { Icon(Icons.Filled.Clear, stringResource(R.string.search_clear)) }
+                        }),
+                        shape = CircleShape, modifier = Modifier.fillMaxWidth(),
                     )
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(Space.s)) {
+                        FilterChip(
+                            selected = supportOnly,
+                            onClick = { supportOnly = !supportOnly },
+                            label = { Text(stringResource(R.string.sources_support_filter)) },
+                            leadingIcon = { Icon(Icons.Filled.Favorite, null, Modifier.size(18.dp)) },
+                        )
+                        FilterChip(
+                            selected = activeOnly,
+                            onClick = { activeOnly = !activeOnly },
+                            label = { Text(stringResource(R.string.sources_active_filter)) },
+                        )
+                    }
+                }
+            }
+            if (data.groups.none { g -> g.sources.any { matchesSource(it, query, supportOnly, activeOnly) } }) {
+                item(key = "none") {
+                    Text(stringResource(R.string.sources_none), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.widthIn(max = ContentMaxWidth).fillMaxWidth().padding(Space.l))
                 }
             }
             data.groups.forEach { g ->
-                val list = if (supportOnly) g.sources.filter { it.support != null } else g.sources
+                val list = g.sources.filter { matchesSource(it, query, supportOnly, activeOnly) }
                 if (list.isNotEmpty()) {
                     item(key = "g-" + g.key) { SectionTitle(g.name + " · " + list.size) }
                     items(list, key = { g.key + "-" + it.slug }) { s -> SourceRow(s) { onSource(s) } }
@@ -191,6 +219,17 @@ fun SourcesScreen(onBack: () -> Unit, onSource: (Source) -> Unit, vm: SourcesVie
         }
     }
 }
+
+/** Directory filters: search in name and slug (without case, accents and separators), "can be supported", "posts in 7 days". */
+internal fun matchesSource(s: Source, query: String, supportOnly: Boolean, activeOnly: Boolean): Boolean {
+    if (supportOnly && s.support == null) return false
+    if (activeOnly && s.week <= 0) return false
+    val q = fold(query)
+    return q.isEmpty() || fold(s.name).contains(q) || fold(s.slug).contains(q)
+}
+
+private fun fold(text: String): String =
+    java.text.Normalizer.normalize(text.lowercase(), java.text.Normalizer.Form.NFD).filter { it.isLetterOrDigit() }
 
 @Composable
 private fun SourceRow(s: Source, onClick: () -> Unit) {
