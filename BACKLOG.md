@@ -222,5 +222,14 @@ Plan `docs/12-website-parity-2026-12.md`, mockups `docs/website-parity-2026-12-m
 - [x] 0.7.1 on the Pixel 10 (QA variant, light and dark, long press menu); rubric names and dots are lightened on dark surfaces (`rubricInk`)
 - [x] 0.7.1 changes ship inside 0.8.0 (no separate 0.7.1 release)
 - [x] 0.8.0 released 2026-12-17: events (API `events`, `event/<slug>`, warm-up in `/cron/tick`), calendar, series pages, follow, add to calendar, entry points in Discover, Radar and Latest, audit fixes (docs/13, docs/14)
+- [ ] Play review of 0.8.0 (submitted 2026-12-17, up to 7 days; managed publishing is off, so it goes live at once); then check the store page and `planetfoss.net/app/`
 - [ ] Events still open: submit an event (website form) and ICS subscription links
+- [ ] Event notifications for followed series (call for papers opens, registration opens, a week before); follows are phone-only today and silent
+- [ ] Latest event line, not yet seen on the phone: "today", "tomorrow" and "runs until" wording, the switch off in Settings → Display, light mode
+- [ ] Setup assistant (new 16 dp edges) in light mode on the Pixel 10 and on a tablet
+- [ ] Find the spinner with orange wavy lines Christoph saw at app start (the code has none; the only wavy bar is the violet one in the in-app browser) – needs a screen recording
+- [ ] Play Console warning: upload native debug symbols with the bundle (crash and ANR reports)
+- [ ] Record the baseline profile again (start, Latest with the event line changed)
+- [ ] Docs: set the statuses of audit items L3, L4, L5, D2, D7, D10 in `docs/13-audit-2026-12-events.md`; note in `docs/14` that the line sits on top of Latest (E2 = opens the events list, E3 = 60 days)
+- [ ] After 0.8.0 is live: bump `PLANETFOSS_VERSION` to the next development version on `main`, merge into `intern`
 - [ ] 0.9.0: timeline API with videos and hour counts (for the compass item under "Website 2.0 in the app"), community filters, search order "newest", renamed hidden sources (`old_slugs`)
