@@ -1,0 +1,1 @@
+- New Contact page under Settings → About: how to reach the person responsible, where to go with what, Mastodon and Bluesky, common questions

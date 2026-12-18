@@ -1,0 +1,1 @@
+- Neue Kontaktseite unter Einstellungen → Über: Verantwortlicher, wohin womit, Mastodon und Bluesky, häufige Fragen
