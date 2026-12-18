@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mockup: Kontakt in der App</title>
+<style>
+:root{--bg:#F5F6FB;--surf:#fff;--surf2:#ECEEF6;--ink:#0B1026;--muted:#586079;--line:#DCE0EE;--acc:#5A45E6;--accsoft:#ECE8FF}
+*{box-sizing:border-box}
+body{margin:0;padding:32px;background:#d9dcea;font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);display:flex;gap:40px;flex-wrap:wrap;align-items:flex-start;justify-content:center}
+.col h2{font:600 13px system-ui;color:#4a5170;margin:0 0 10px;text-align:center}
+.phone{width:360px;background:var(--bg);border-radius:28px;border:8px solid #11142a;overflow:hidden;position:relative}
+.status{height:28px;display:flex;justify-content:space-between;padding:6px 20px 0;font-size:12px;font-weight:600}
+.top{display:flex;align-items:center;gap:8px;padding:6px 8px 10px}
+.top .back{width:40px;height:40px;display:grid;place-items:center;font-size:22px}
+.top h1{margin:0;font:600 22px system-ui}
+.sec{padding:16px 16px 6px;font:600 13px system-ui;color:var(--acc);letter-spacing:.2px}
+.item{display:flex;align-items:center;gap:14px;padding:12px 16px;min-height:56px}
+.item .t{flex:1;min-width:0}
+.item b{display:block;font-weight:500;font-size:16px}
+.item small{display:block;color:var(--muted);font-size:13px;line-height:1.4}
+.ico{width:24px;text-align:center;color:var(--acc);font-size:18px;flex:none}
+.out{color:var(--muted);font-size:16px}
+.card{margin:6px 16px;padding:16px;background:var(--surf);border:1px solid var(--line);border-radius:16px}
+.card b{display:block;font:600 16px system-ui;margin-bottom:4px}
+.card p{margin:0 0 10px;color:var(--muted);font-size:14px;line-height:1.5}
+.addr{font:600 14px ui-monospace,Menlo,monospace;color:var(--ink);word-break:break-all}
+.btn{display:inline-block;margin-top:10px;padding:10px 18px;border-radius:20px;background:var(--acc);color:#fff;font-weight:600;font-size:14px}
+.btn.o{background:none;color:var(--acc);border:1px solid var(--line)}
+.note{margin:10px 16px;padding:14px 16px;background:var(--surf2);border-radius:16px;font-size:14px;line-height:1.5}
+.faq{margin:0 16px}
+.faq details{background:var(--surf);border:1px solid var(--line);border-radius:14px;margin-bottom:8px;padding:0 14px}
+.faq summary{padding:13px 0;font-weight:600;font-size:15px;cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:10px}
+.faq summary::after{content:"+";color:var(--acc);font-size:20px;line-height:1}
+.faq details[open] summary::after{content:"\2212"}
+.faq details p{margin:0 0 14px;font-size:14px;color:var(--muted);line-height:1.5}
+.fine{padding:10px 16px 28px;font-size:14px;color:var(--muted);line-height:1.5}
+.fine a{color:var(--acc)}
+hr{border:0;border-top:1px solid var(--line);margin:6px 16px}
+.arrow{color:var(--muted)}
+.hl{background:var(--accsoft);border-radius:12px;margin:0 8px}
+</style></head><body>
+
+<div class="col"><h2>1 · Einstieg: Einstellungen → Über</h2>
+<div class="phone">
+  <div class="status"><span>9:41</span><span>● ▲ ▮</span></div>
+  <div class="top"><span class="back">←</span><h1>Einstellungen</h1></div>
+  <div class="sec">Über</div>
+  <div class="item"><div class="t"><b>Version 0.8.0</b></div></div>
+  <div class="item"><div class="t"><b>Was ist neu</b><small>Änderungen der letzten Versionen</small></div></div>
+  <div class="item"><div class="t"><b>Datenschutz</b><small>Kein Tracking, keine Telemetrie, keine Google-Dienste …</small></div></div>
+  <div class="item hl"><span class="ico">✉</span><div class="t"><b>Kontakt</b><small>Fragen, Fehler, Hinweise – so erreichst du uns</small></div><span class="arrow">›</span></div>
+  <div class="item"><div class="t"><b>PlanetFOSS auf Mastodon</b><small>mastodon.social/@planetfoss</small></div><span class="out">↗</span></div>
+  <div class="item"><div class="t"><b>Impressum</b><small>planetfoss.net/impressum</small></div><span class="out">↗</span></div>
+  <div class="item"><div class="t"><b>Datenschutzerklärung</b><small>planetfoss.net/datenschutz</small></div><span class="out">↗</span></div>
+  <div style="height:24px"></div>
+</div></div>
+
+<div class="col"><h2>2 · Neue Seite „Kontakt“</h2>
+<div class="phone">
+  <div class="status"><span>9:41</span><span>● ▲ ▮</span></div>
+  <div class="top"><span class="back">←</span><h1>Kontakt</h1></div>
+
+  <div class="card"><b>Schreib uns</b>
+    <p>Hinter PlanetFOSS und der App steht Christoph Langner. Fragen, Fehler, Lob und Kritik, Wünsche von Quellen: Such dir den Weg aus, der am besten passt.</p>
+    <span class="addr">info@planetfoss.net</span><br>
+    <span class="btn">E-Mail schreiben</span></div>
+
+  <div class="sec">Wohin womit?</div>
+  <div class="item"><span class="ico">✦</span><div class="t"><b>Nachricht oder Quelle vorschlagen</b><small>PlanetFOSS hat etwas übersehen? Der Hinweis geht ohne E-Mail-Adresse.</small></div><span class="out">↗</span></div>
+  <div class="item"><span class="ico">▦</span><div class="t"><b>Veranstaltung eintragen</b><small>Konferenz, Treffen oder Release-Party</small></div><span class="out">↗</span></div>
+  <div class="item"><span class="ico">⚑</span><div class="t"><b>Fehler in der App</b><small>Öffentlich auf GitHub melden (die App ist freie Software)</small></div><span class="out">↗</span></div>
+
+  <div class="sec">Social Media</div>
+  <div class="item"><span class="ico">@</span><div class="t"><b>Mastodon</b><small>@planetfoss@mastodon.social</small></div><span class="out">↗</span></div>
+  <div class="item"><span class="ico">☁</span><div class="t"><b>Bluesky</b><small>@planetfoss.net</small></div><span class="out">↗</span></div>
+  <div class="fine" style="padding-top:0;padding-bottom:6px;font-size:13px">Dort kannst du auch Direktnachrichten schicken, ich lese sie.</div>
+
+  <div class="note"><b>Du betreibst eine Quelle?</b> Wer nicht auf PlanetFOSS erscheinen möchte oder einen Beitrag entfernt haben will, schreibt eine kurze Mail – ich entferne ihn umgehend.</div>
+
+  <div class="sec">Häufige Fragen</div>
+  <div class="faq">
+    <details open><summary>Warum fehlt meine Quelle?</summary><p>PlanetFOSS liest nur Seiten, die jemand aufgenommen hat. Jede Quelle wird vorher geprüft (Feed, Sprache, Thema). Schlag sie vor oder schreib eine kurze Mail.</p></details>
+    <details><summary>Wie entferne ich meinen Blog oder einen Beitrag?</summary><p>Eine kurze Mail genügt, entfernt wird sofort.</p></details>
+    <details><summary>Warum steht ein Beitrag in der falschen Rubrik?</summary><p>Ein Wörterbuch sortiert automatisch, von Hand wählt niemand aus. Auf der Website meldest du es direkt an der Karte.</p></details>
+    <details><summary>Speichert die App Daten über mich?</summary><p>Kein Tracking, keine Telemetrie, keine Google-Dienste. PlanetFOSS speichert keine IP-Adressen und zählt nur Tagessummen.</p></details>
+  </div>
+
+  <div class="sec">Wer dahintersteckt</div>
+  <div class="fine" style="padding-top:0">PlanetFOSS gehört zum <a>freiversum</a>. Verantwortlich ist Christoph Langner, Ravensburg. Mehr im <a>Impressum</a> und in der <a>Datenschutzerklärung</a>.</div>
+</div></div>
+</body></html>

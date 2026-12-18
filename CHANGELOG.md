@@ -5,6 +5,9 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+- Settings → About: a "Contact" row opens a new Contact page (Google Play news policy): the address of the person responsible with a "Write an e-mail" button, "Where to go with what?" (suggest a story or source, submit an event, report app bugs on GitHub), Mastodon and Bluesky (direct messages possible), a note for source owners, four frequently asked questions and who is behind PlanetFOSS with links to the imprint and privacy policy. Mirrors the website's /kontakt/ page, without the form.
+
 ## [0.8.0] - 2026-12-17
 
 ### Added

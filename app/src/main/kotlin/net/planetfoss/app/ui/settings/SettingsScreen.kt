@@ -31,6 +31,8 @@ import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.filled.Email
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -226,7 +228,7 @@ internal fun applyThemeMode(context: android.content.Context, mode: ThemeMode) {
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun SettingsScreen(onBack: () -> Unit, onHelp: () -> Unit = {}, onSetup: () -> Unit = {}, onWhatsNew: () -> Unit = {}, onBookmarks: () -> Unit = {}, vm: SettingsViewModel = hiltViewModel()) {
+fun SettingsScreen(onBack: () -> Unit, onHelp: () -> Unit = {}, onSetup: () -> Unit = {}, onWhatsNew: () -> Unit = {}, onContact: () -> Unit = {}, onBookmarks: () -> Unit = {}, vm: SettingsViewModel = hiltViewModel()) {
     val bookmarks by vm.bookmarks.collectAsStateWithLifecycle()
     val settings by vm.settings.collectAsStateWithLifecycle()
     val context = LocalContext.current
@@ -544,6 +546,13 @@ fun SettingsScreen(onBack: () -> Unit, onHelp: () -> Unit = {}, onSetup: () -> U
                                     supportingContent = { Text(stringResource(R.string.settings_license)) },
                                 )
                                 // imprint and privacy policy of PlanetFOSS: the website's pages, in the user's browser
+                                ListItem(
+                                    leadingContent = { Icon(Icons.Filled.Email, null) },
+                                    headlineContent = { Text(stringResource(R.string.contact)) },
+                                    supportingContent = { Text(stringResource(R.string.contact_hint)) },
+                                    trailingContent = { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null) },
+                                    modifier = Modifier.clickable(role = Role.Button, onClick = onContact),
+                                )
                                 LinkItem(stringResource(R.string.mastodon), "https://mastodon.social/@planetfoss")
                                 LinkItem(stringResource(R.string.imprint), "https://planetfoss.net/impressum/")
                                 LinkItem(stringResource(R.string.privacy_policy), "https://planetfoss.net/datenschutz/")

@@ -117,6 +117,7 @@ import kotlin.reflect.KClass
 @Serializable data object HelpRoute
 
 /** The release notes of the last versions, opened from Settings. */
+@Serializable data object ContactRoute
 @Serializable data object WhatsNewRoute
 @Serializable data object BookmarkServiceRoute
 
@@ -369,7 +370,7 @@ fun PlanetFossNavigation(newIntents: Flow<Intent>, shortcuts: Flow<net.planetfos
     // wide windows: settings and its pages keep the rail (D-T4), so the place never jumps; the browser and the setup
     // assistant still fill the screen
     val keepsRail = twoPanes && destination?.let { d ->
-        d.hasRoute(SettingsRoute::class) || d.hasRoute(HelpRoute::class) || d.hasRoute(WhatsNewRoute::class) || d.hasRoute(BookmarkServiceRoute::class)
+        d.hasRoute(SettingsRoute::class) || d.hasRoute(HelpRoute::class) || d.hasRoute(WhatsNewRoute::class) || d.hasRoute(ContactRoute::class) || d.hasRoute(BookmarkServiceRoute::class)
     } == true
     val fullScreen = destination?.fillsScreen() == true && !belowShows && !keepsRail
     val shift = with(LocalDensity.current) { 100.dp.roundToPx() } * if (LocalLayoutDirection.current == LayoutDirection.Rtl) -1 else 1
@@ -519,9 +520,10 @@ fun PlanetFossNavigation(newIntents: Flow<Intent>, shortcuts: Flow<net.planetfos
                         composable<LogbookRoute>(deepLinks = listOf(navDeepLink { uriPattern = "planetfoss://logbook/{day}" })) {
                             net.planetfoss.app.ui.logbook.LogbookScreen(onBack = back, onWeekly = { nav.navigate(WeeklyRoute(it)) })
                         }
-                        composable<SettingsRoute> { SettingsScreen(onBack = back, onHelp = { nav.navigate(HelpRoute) }, onSetup = { nav.navigate(SetupRoute) }, onWhatsNew = { nav.navigate(WhatsNewRoute) }, onBookmarks = { nav.navigate(BookmarkServiceRoute) }) }
+                        composable<SettingsRoute> { SettingsScreen(onBack = back, onHelp = { nav.navigate(HelpRoute) }, onSetup = { nav.navigate(SetupRoute) }, onWhatsNew = { nav.navigate(WhatsNewRoute) }, onContact = { nav.navigate(ContactRoute) }, onBookmarks = { nav.navigate(BookmarkServiceRoute) }) }
                         composable<SetupRoute> { SetupScreen(onDone = back) }
                         composable<HelpRoute> { HelpScreen(onBack = back) }
+                        composable<ContactRoute> { net.planetfoss.app.ui.settings.ContactScreen(onBack = back) }
                         composable<WhatsNewRoute> { net.planetfoss.app.ui.settings.WhatsNewScreen(onBack = back) }
                         composable<BookmarkServiceRoute> { net.planetfoss.app.ui.settings.BookmarkServiceScreen(onBack = back) }
                         composable<SearchRoute> { SearchScreen(onBack = back, onTopic = actions.topic) }
@@ -597,7 +599,7 @@ private fun NavBackStackEntry.paneRoute(): Any? = when {
     else -> null
 }
 
-private fun NavDestination.fillsScreen() = hasRoute(SettingsRoute::class) || hasRoute(BrowserRoute::class) || hasRoute(HelpRoute::class) || hasRoute(WhatsNewRoute::class) || hasRoute(BookmarkServiceRoute::class) || hasRoute(SetupRoute::class)
+private fun NavDestination.fillsScreen() = hasRoute(SettingsRoute::class) || hasRoute(BrowserRoute::class) || hasRoute(HelpRoute::class) || hasRoute(WhatsNewRoute::class) || hasRoute(ContactRoute::class) || hasRoute(BookmarkServiceRoute::class) || hasRoute(SetupRoute::class)
 
 private fun NavHostController.openTab(route: Any) = navigate(route) {
     popUpTo(graph.findStartDestination().id) { saveState = true }
