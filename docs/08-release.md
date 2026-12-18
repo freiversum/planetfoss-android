@@ -241,6 +241,18 @@ CurrentVersionCode: 231
   nothing about the "Nearby devices" permission. Google approved and published it the same day. Data safety: see the
   last section.
 
+## Release 0.8.1 (2026-12-18, GitHub, Google Play)
+
+Contact screen in Settings → About (mail, Bluesky and Mastodon, link to the website contact page `/kontakt/`), added
+after Google Play asked for working contact details for news apps. Release commit and tag with
+`tools/release-commit.sh 0.8.1` (versionCode 252). tinytin was off, so it was built locally in a clean worktree from the
+tag (`./gradlew :core:test :app:testDebugUnitTest :app:lintRelease :app:assembleRelease :app:bundleRelease`), certificate
+checked with `apksigner`. APK `dist/planetfoss-0.8.1.apk` (SHA-256
+`1a6afbf717feaef5172c809127b795bd64727c176d7035f7571006782186d530`) on the GitHub releases page; bundle
+`dist/planetfoss-0.8.1.aab` (SHA-256 `b9c4605f7fc4fc7bf76523cfe7fc0067269587ddc080c8e8fddd3a5d33081362`) uploaded to the
+closed test and production, both sent for review together. The contact URL `https://planetfoss.net/kontakt/` was also
+set in the news-app declaration and the store contact details.
+
 ## Release 0.7.0 (2026-12-06, GitHub, F-Droid, Google Play)
 
 Latest as on planetfoss.net 2.0 (front page or grid in the settings, timeline from the top-bar icon), coach marks,
