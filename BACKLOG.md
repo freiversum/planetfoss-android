@@ -222,7 +222,8 @@ Plan `docs/12-website-parity-2026-12.md`, mockups `docs/website-parity-2026-12-m
 - [x] 0.7.1 on the Pixel 10 (QA variant, light and dark, long press menu); rubric names and dots are lightened on dark surfaces (`rubricInk`)
 - [x] 0.7.1 changes ship inside 0.8.0 (no separate 0.7.1 release)
 - [x] 0.8.0 released 2026-12-17: events (API `events`, `event/<slug>`, warm-up in `/cron/tick`), calendar, series pages, follow, add to calendar, entry points in Discover, Radar and Latest, audit fixes (docs/13, docs/14)
-- [ ] Play review of 0.8.0 (submitted 2026-12-17, up to 7 days; managed publishing is off, so it goes live at once); then check the store page and `planetfoss.net/app/`
+- [x] 0.8.0 and 0.8.1 (252) live in production at 100 % since 2026-12-18; closed test (Alpha) not needed any more: track paused and sent for review 2026-12-18 (a closed-test track cannot be deleted in the Play Console, only paused)
+- [ ] Check the store page and `planetfoss.net/app/` for 0.8.1; confirm the Alpha pause was approved
 - [ ] Events still open: submit an event (website form) and ICS subscription links
 - [ ] Event notifications for followed series (call for papers opens, registration opens, a week before); follows are phone-only today and silent
 - [ ] Latest event line, not yet seen on the phone: "today", "tomorrow" and "runs until" wording, the switch off in Settings → Display, light mode
