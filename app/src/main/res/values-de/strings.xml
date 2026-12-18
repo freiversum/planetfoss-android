@@ -677,6 +677,8 @@
     <string name="whatsnew_new">Neu</string>
     <string name="whatsnew_better">Besser</string>
     <string name="whatsnew_fixed">Behoben</string>
+    <string name="whatsnew_081_title">Kontaktseite</string>
+    <string name="whatsnew_081_1">Neue Kontaktseite unter Einstellungen → Über: die Adresse des Verantwortlichen, wohin womit, Mastodon und Bluesky und Antworten auf häufige Fragen.</string>
     <string name="whatsnew_080_title">Termine, Kalender und ein neuer Zeitstrahl</string>
     <string name="whatsnew_080_1">Termine unter Entdecken und im Radar: der Kalender nach Monaten, eine Seite je Reihe mit dem nächsten Termin und „Zum Kalender“.</string>
     <string name="whatsnew_080_2">Einer Reihe folgst du mit der Glocke: Ihr nächster Termin steht im Radar, eine Zeile in Aktuell weist auf den nächsten Termin hin.</string>

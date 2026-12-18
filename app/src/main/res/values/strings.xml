@@ -685,6 +685,8 @@
     <string name="whatsnew_new">New</string>
     <string name="whatsnew_better">Better</string>
     <string name="whatsnew_fixed">Fixed</string>
+    <string name="whatsnew_081_title">Contact page</string>
+    <string name="whatsnew_081_1">A new Contact page under Settings → About: the address of the person responsible, where to go with what, Mastodon and Bluesky, and answers to common questions.</string>
     <string name="whatsnew_080_title">Events, calendar and a new timeline</string>
     <string name="whatsnew_080_1">Events under Discover and in Radar: the calendar by month, a page per series with the next date, and "Add to calendar".</string>
     <string name="whatsnew_080_2">Follow a series with the bell: its next date shows in Radar, and a line on Latest points to the next event.</string>
