@@ -14,7 +14,10 @@ import android.os.LocaleList
 object AppLanguage {
     enum class Choice(val tag: String) { SYSTEM(""), DE("de"), EN("en") }
 
+    fun supported(): Boolean = android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU
+
     fun current(context: Context): Choice {
+        if (!supported()) return Choice.SYSTEM
         val locales = context.getSystemService(LocaleManager::class.java).applicationLocales
         val tag = if (locales.isEmpty) "" else locales[0].language
         return Choice.entries.firstOrNull { it.tag == tag } ?: Choice.SYSTEM
@@ -22,6 +25,7 @@ object AppLanguage {
 
     /** Android recreates the activity itself. */
     fun set(context: Context, choice: Choice) {
+        if (!supported()) return
         context.getSystemService(LocaleManager::class.java).applicationLocales = LocaleList.forLanguageTags(choice.tag)
     }
 }
