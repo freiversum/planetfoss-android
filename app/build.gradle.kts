@@ -92,8 +92,7 @@ android {
 
     defaultConfig {
         applicationId = "net.planetfoss.app"
-        // Android 14+: the versions that still get security updates from Google (bulletin 2026-10)
-        minSdk = 34
+        minSdk = 29
         targetSdk = 37
         versionCode = appVersionCode
         versionName = appVersionName

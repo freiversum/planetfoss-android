@@ -212,6 +212,7 @@ class SettingsViewModel @Inject constructor(
 
 /** Android's per-app night mode (see [SettingsViewModel.setTheme]); shared with the setup assistant. */
 internal fun applyThemeMode(context: android.content.Context, mode: ThemeMode) {
+    if (android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.S) return
     context.getSystemService(android.app.UiModeManager::class.java)?.setApplicationNightMode(
         when (mode) {
             ThemeMode.SYSTEM -> android.app.UiModeManager.MODE_NIGHT_AUTO
@@ -439,30 +440,34 @@ fun SettingsScreen(onBack: () -> Unit, onHelp: () -> Unit = {}, onSetup: () -> U
                                 Section(stringResource(R.string.settings_display), first = wide)
                                 HomeLayoutPicker(settings.homeLayout, vm::setHomeLayout)
                                 SwitchItem(stringResource(R.string.events_latest_switch), stringResource(R.string.events_latest_explain), settings.eventsOnLatest, vm::setEventsOnLatest)
-                                ChoiceItem(
-                                    stringResource(R.string.theme_title),
-                                    listOf(
-                                        Choice(ThemeMode.SYSTEM, stringResource(R.string.theme_system)),
-                                        Choice(ThemeMode.LIGHT, stringResource(R.string.theme_light)),
-                                        Choice(ThemeMode.DARK, stringResource(R.string.theme_dark)),
-                                    ),
-                                    settings.theme,
-                                    onSelect = { vm.setTheme(context, it) },
-                                )
+                                if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S) {
+                                    ChoiceItem(
+                                        stringResource(R.string.theme_title),
+                                        listOf(
+                                            Choice(ThemeMode.SYSTEM, stringResource(R.string.theme_system)),
+                                            Choice(ThemeMode.LIGHT, stringResource(R.string.theme_light)),
+                                            Choice(ThemeMode.DARK, stringResource(R.string.theme_dark)),
+                                        ),
+                                        settings.theme,
+                                        onSelect = { vm.setTheme(context, it) },
+                                    )
+                                }
                             }
 
                             if (shows(SettingsPage.LANGUAGE)) {
                                 Section(stringResource(R.string.settings_language), first = wide)
-                                ChoiceItem(
-                                    stringResource(R.string.settings_app_language),
-                                    listOf(
-                                        Choice(AppLanguage.Choice.SYSTEM, stringResource(R.string.app_lang_system)),
-                                        Choice(AppLanguage.Choice.DE, stringResource(R.string.app_lang_de)),
-                                        Choice(AppLanguage.Choice.EN, stringResource(R.string.app_lang_en)),
-                                    ),
-                                    remember { AppLanguage.current(context) },
-                                    onSelect = { AppLanguage.set(context, it) },
-                                )
+                                if (AppLanguage.supported()) {
+                                    ChoiceItem(
+                                        stringResource(R.string.settings_app_language),
+                                        listOf(
+                                            Choice(AppLanguage.Choice.SYSTEM, stringResource(R.string.app_lang_system)),
+                                            Choice(AppLanguage.Choice.DE, stringResource(R.string.app_lang_de)),
+                                            Choice(AppLanguage.Choice.EN, stringResource(R.string.app_lang_en)),
+                                        ),
+                                        remember { AppLanguage.current(context) },
+                                        onSelect = { AppLanguage.set(context, it) },
+                                    )
+                                }
                                 ChoiceItem(
                                     stringResource(R.string.content_lang_title),
                                     ContentLang.entries.map { Choice(it, langLabel(it)) },

@@ -265,31 +265,35 @@ private fun LanguageAndDesign(settings: Settings, vm: SetupViewModel) {
     val context = LocalContext.current
     Lead(stringResource(R.string.setup_lang_lead))
     SetupCard {
-        ChoiceItem(
-            stringResource(R.string.settings_app_language),
-            listOf(
-                Choice(AppLanguage.Choice.SYSTEM, stringResource(R.string.app_lang_system)),
-                Choice(AppLanguage.Choice.DE, stringResource(R.string.app_lang_de)),
-                Choice(AppLanguage.Choice.EN, stringResource(R.string.app_lang_en)),
-            ),
-            remember { AppLanguage.current(context) },
-            onSelect = { AppLanguage.set(context, it) },
-            transparent = true,
-        )
-        CardDivider()
+        if (AppLanguage.supported()) {
+            ChoiceItem(
+                stringResource(R.string.settings_app_language),
+                listOf(
+                    Choice(AppLanguage.Choice.SYSTEM, stringResource(R.string.app_lang_system)),
+                    Choice(AppLanguage.Choice.DE, stringResource(R.string.app_lang_de)),
+                    Choice(AppLanguage.Choice.EN, stringResource(R.string.app_lang_en)),
+                ),
+                remember { AppLanguage.current(context) },
+                onSelect = { AppLanguage.set(context, it) },
+                transparent = true,
+            )
+            CardDivider()
+        }
         ChoiceItem(stringResource(R.string.content_lang_title), ContentLang.entries.map { Choice(it, langLabel(it)) }, settings.contentLang, vm::setLang, transparent = true)
-        CardDivider()
-        ChoiceItem(
-            stringResource(R.string.theme_title),
-            listOf(
-                Choice(ThemeMode.SYSTEM, stringResource(R.string.theme_system)),
-                Choice(ThemeMode.LIGHT, stringResource(R.string.theme_light)),
-                Choice(ThemeMode.DARK, stringResource(R.string.theme_dark)),
-            ),
-            settings.theme,
-            onSelect = { vm.setTheme(context, it) },
-            transparent = true,
-        )
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S) {
+            CardDivider()
+            ChoiceItem(
+                stringResource(R.string.theme_title),
+                listOf(
+                    Choice(ThemeMode.SYSTEM, stringResource(R.string.theme_system)),
+                    Choice(ThemeMode.LIGHT, stringResource(R.string.theme_light)),
+                    Choice(ThemeMode.DARK, stringResource(R.string.theme_dark)),
+                ),
+                settings.theme,
+                onSelect = { vm.setTheme(context, it) },
+                transparent = true,
+            )
+        }
     }
 }
 
